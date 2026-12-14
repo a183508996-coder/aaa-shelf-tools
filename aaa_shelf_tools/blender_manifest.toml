@@ -1,0 +1,14 @@
+schema_version = "1.0.0"
+id = "aaa_shelf_tools"
+version = "1.2.0"
+name = "AAA Shelf Tools"
+tagline = "Restore the AAA shelf and its Blender tools"
+maintainer = "AAA Shelf"
+type = "add-on"
+blender_version_min = "5.2.0"
+blender_version_max = "5.4.0"
+license = ["SPDX:GPL-3.0-or-later"]
+tags = ["User Interface", "Modeling", "Material", "UV", "Import-Export"]
+
+[permissions]
+files = "Store the shelf and import or export files the user selects"

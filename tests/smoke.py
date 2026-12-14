@@ -1,0 +1,142 @@
+"""Behavior and package regressions, executed by Blender in a test profile."""
+
+import os
+from pathlib import Path
+
+import blf
+import bmesh
+import bpy
+from mathutils import Vector
+
+from bl_ext.user_default.allset import switch
+from bl_ext.user_default.allset.ui import menu_map, shelf_store
+from bl_ext.user_default.aaa_shelf_tools import geometry, portable_import
+
+profile = Path(os.environ["AAA_TEST_PROFILE"]).resolve()
+assert Path(shelf_store.store_path()).resolve().is_relative_to(profile)
+ctx = bpy.context
+tool = bpy.ops.aaa_shelf
+assert bpy.app.version[:2] in {(5, 2), (5, 3)}
+assert {"bl_ext.user_default.allset", "bl_ext.user_default.looptools",
+        "bl_ext.user_default.aaa_shelf_tools"} <= set(ctx.preferences.addons.keys())
+assert shelf_store.user_shelf("AAA") is None
+
+assert tool.import_portable() == {"FINISHED"}
+assert tool.import_portable() == {"FINISHED"}
+assert len(shelf_store.user_data()["shelves"]) == 2
+entry = shelf_store.user_shelf("AAA")
+assert len(entry["buttons"]) == 54
+assert shelf_store.current(ctx) == "USER:AAA"
+switch.set_mode(True, layout=False)
+for item in entry["buttons"]:
+    assert Path(item["icon"]).is_file() and Path(item["icon"]).is_relative_to(profile)
+    assert item["aaa_caption"]
+    action = item["action"]
+    if action["type"] == "maya_menu":
+        assert action["id"] in menu_map.MAP, action
+    else:
+        module, name = action["id"].split(".")
+        assert getattr(getattr(bpy.ops, module), name).get_rna_type(), action
+font = Path(portable_import.__file__).parent / "fonts" / "AAA-Shelf-CJK.ttf"
+assert font.is_file() and blf.load(str(font)) >= 0
+entry["buttons"] = [{"label": "Existing button", "icon": "SCRIPT", "script": ""}]
+entry.pop("aaa_portable_id", None)
+shelf_store.save_user()
+assert tool.import_portable() == {"FINISHED"}
+assert tool.import_portable() == {"FINISHED"}
+assert shelf_store.user_shelf("AAA")["buttons"][0]["label"] == "Existing button"
+assert len(shelf_store.user_shelf("AAA（导入1）")["buttons"]) == 54
+assert bpy.ops.wm.save_userpref() == {"FINISHED"}
+print("PASS clean import, idempotence, same-name shelf preservation, 54 bindings and font", flush=True)
+
+
+def mesh(name, points, edges=(), faces=()):
+    data = bpy.data.meshes.new(name)
+    data.from_pydata(points, edges, faces)
+    data.update()
+    obj = bpy.data.objects.new(name, data)
+    ctx.collection.objects.link(obj)
+    return obj
+
+
+def linked_copy(obj, name):
+    copy = obj.copy()
+    copy.name = name
+    ctx.collection.objects.link(copy)
+    return copy
+
+
+def select(*objects):
+    geometry.select_objects(ctx, objects)
+
+
+coords = [(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)]
+a = mesh("Selected quad", coords, faces=[(0, 1, 2, 3)])
+b = linked_copy(a, "Unselected linked")
+uv = a.data.uv_layers.new(name="original")
+uv.data[0].uv = (.15, .25)
+a.data.uv_layers.new(name="map1").data[0].uv = (.9, .6)
+select(a)
+assert tool.uv_group(target_name="map1") == {"FINISHED"}
+assert a.data != b.data and len(b.data.uv_layers) == 2
+assert a.data.uv_layers.active.name == "map1"
+assert abs(a.data.uv_layers.active.data[0].uv.x - .15) < 1e-5
+
+blue = bpy.data.materials.new("Blue sample")
+red = bpy.data.materials.new("Red sample")
+a.data.materials.append(blue)
+c = linked_copy(a, "Second unselected linked")
+select(a)
+state = ctx.window_manager.aaa_shelf_material_state
+assert tool.material_action(action="REFRESH") == {"FINISHED"}
+state.active = next(i for i, entry in enumerate(state.items) if entry.material == red)
+assert tool.material_action(action="ASSIGN") == {"FINISHED"}
+assert a.active_material == red and c.active_material == blue and a.data != c.data
+assert tool.material_action(action="SELECT") == {"FINISHED"}
+assert ctx.selected_objects == [a]
+print("PASS shared UV and material data stay unchanged on unselected instances", flush=True)
+
+ring = mesh("Distorted ring", [(0,-2,0),(2,-1,0),(2,1,0),(0,2,0),(-1,1,0),(-1,-1,0)],
+            edges=[(i, (i+1)%6) for i in range(6)])
+select(ring)
+bpy.ops.object.mode_set(mode="EDIT")
+ctx.tool_settings.mesh_select_mode = (True, False, False)
+bpy.ops.mesh.select_all(action="SELECT")
+state = ctx.window_manager.aaa_shelf_circle_state
+state.custom_diameter, state.diameter = True, 4
+assert tool.circle_panel_action(action="ALIGN") == {"FINISHED"}
+points = [vert.co.copy() for vert in bmesh.from_edit_mesh(ring.data).verts]
+centre = sum(points, Vector()) / len(points)
+assert max(abs((coord-centre).length-2) for coord in points) < .0001
+bpy.ops.object.mode_set(mode="OBJECT")
+wire_a = mesh("Wire A", coords, edges=[(0, 1), (1, 2)])
+wire_b = mesh("Wire B", coords, edges=[(0, 1), (2, 3)])
+assert geometry.duplicate_groups([wire_a, wire_b], "geometry") == []
+wire_c = linked_copy(wire_a, "Wire C")
+assert geometry.duplicate_groups([wire_a, wire_c], "geometry") == [[wire_a, wire_c]]
+shift = .049
+first = [(x + shift, y, z) for x, y, z in coords[:3]]
+second = [(x + shift + .004, y, z) for x, y, z in coords[:3]]
+surface = mesh("Overlapping faces", first + second, faces=[(0,1,2), (3,4,5)])
+select(surface)
+assert tool.tool(tool="CLEANER", mode="DELETE", tolerance=.01) == {"FINISHED"}
+assert len(bmesh.from_edit_mesh(surface.data).faces) == 1
+bpy.ops.object.mode_set(mode="OBJECT")
+print("PASS LoopTools round trip, wire-topology check and face tolerance near a grid boundary", flush=True)
+
+out = profile / "files"
+out.mkdir()
+a.name = "CON"
+c.name = "Second"
+c.parent = a
+other = mesh("Existing", coords, faces=[(0,1,2,3)])
+(out / "Existing.mtl").write_text("existing material file", encoding="utf-8")
+select(a, c, other)
+assert tool.export_files(directory=str(out), format="OBJ", output_mode="SINGLE") == {"FINISHED"}
+assert "Second" in (out / "_CON.obj").read_text(encoding="utf-8")
+assert (out / "Existing_2.obj").is_file() and not (out / "Second.obj").exists()
+assert (out / "Existing.mtl").read_text(encoding="utf-8") == "existing material file"
+assert tool.export_files(directory=str(out), format="FBX", output_mode="GROUP", filename="Merged") == {"FINISHED"}
+assert (out / "Merged.fbx").stat().st_size > 1000
+assert set(ctx.selected_objects) == {a, c, other}
+print("PASS OBJ group hierarchy, MTL overwrite protection, reserved filename, FBX and selection restoration", flush=True)

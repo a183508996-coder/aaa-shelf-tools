@@ -1,0 +1,11 @@
+The shelf icon PNGs are adapted from Blender 5.2 UI icons distributed by
+Maya Workflow Kit. Copyright (c) 2011-2026 Blender Foundation.
+The icons are licensed GPL-3.0-or-later, as described in Maya Workflow Kit's
+ASSETS_LICENSE.txt. See LICENSE and the upstream sources:
+
+https://projects.blender.org/blender/blender/src/tag/v5.2.0/release/datafiles
+https://github.com/5hyuns/maya-workflow-kit-for-blender/releases/tag/v0.30.0
+
+The bundled display font is an instantiated and subsetted Noto Sans SC.
+Source and license information is in fonts/OFL.txt:
+https://github.com/google/fonts/tree/main/ofl/notosanssc

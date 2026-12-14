@@ -1,0 +1,837 @@
+{
+  "name": "AAA",
+  "aaa_maya_import": true,
+  "buttons": [
+    {
+      "type": "action",
+      "label": "Reference Editor",
+      "tooltip": "Reference Editor",
+      "icon": "icons/aaa-01.png",
+      "action": {
+        "type": "maya_menu",
+        "id": "File/Reference Editor",
+        "space_type": "VIEW_3D"
+      },
+      "aaa_maya_slot": 1,
+      "aaa_base_icon": "FILE_BLEND",
+      "aaa_caption": "引用"
+    },
+    {
+      "type": "action",
+      "label": "Pasted",
+      "tooltip": "清理当前场景名称中的 pasted__ 前缀",
+      "icon": "icons/aaa-02.png",
+      "action": {
+        "type": "operator",
+        "id": "aaa_shelf.tool",
+        "space_type": "VIEW_3D",
+        "properties": {
+          "tool": "PASTED"
+        }
+      },
+      "aaa_maya_slot": 2,
+      "aaa_base_icon": "SORTALPHA",
+      "aaa_caption": "去前缀"
+    },
+    {
+      "type": "action",
+      "label": "批量引用",
+      "tooltip": "多选 .blend 并建立库引用，可选可编辑覆盖",
+      "icon": "icons/aaa-03.png",
+      "action": {
+        "type": "operator",
+        "id": "aaa_shelf.batch_file",
+        "space_type": "VIEW_3D",
+        "properties": {}
+      },
+      "aaa_maya_slot": 3,
+      "aaa_base_icon": "LINK_BLEND",
+      "aaa_caption": "批引用"
+    },
+    {
+      "type": "action",
+      "label": "Shape Editor",
+      "tooltip": "Shape Editor",
+      "icon": "icons/aaa-04.png",
+      "action": {
+        "type": "maya_menu",
+        "id": "Windows/Animation Editors/Shape Editor",
+        "space_type": "VIEW_3D"
+      },
+      "aaa_maya_slot": 4,
+      "aaa_base_icon": "SHAPEKEY_DATA",
+      "aaa_caption": "形态键"
+    },
+    {
+      "type": "action",
+      "label": "Crease Sets",
+      "tooltip": "Crease Sets",
+      "icon": "icons/aaa-06.png",
+      "action": {
+        "type": "maya_menu",
+        "id": "Windows/Modeling Editors/Crease Sets",
+        "space_type": "VIEW_3D"
+      },
+      "aaa_maya_slot": 6,
+      "aaa_base_icon": "MOD_SUBSURF",
+      "aaa_caption": "折痕"
+    },
+    {
+      "type": "action",
+      "label": "File Path Editor",
+      "tooltip": "检查场景的图像与库路径，重新定位丢失文件",
+      "icon": "icons/aaa-07.png",
+      "action": {
+        "type": "operator",
+        "id": "aaa_shelf.tool",
+        "space_type": "VIEW_3D",
+        "properties": {
+          "tool": "PATHS"
+        }
+      },
+      "aaa_maya_slot": 7,
+      "aaa_base_icon": "FILE_FOLDER",
+      "aaa_caption": "路径"
+    },
+    {
+      "type": "action",
+      "label": "Namespace Editor",
+      "tooltip": "选择或修改本地物体的冒号命名空间",
+      "icon": "icons/aaa-08.png",
+      "action": {
+        "type": "operator",
+        "id": "aaa_shelf.tool",
+        "space_type": "VIEW_3D",
+        "properties": {
+          "tool": "NAMESPACE"
+        }
+      },
+      "aaa_maya_slot": 8,
+      "aaa_base_icon": "SORTALPHA",
+      "aaa_caption": "命名域"
+    },
+    {
+      "type": "action",
+      "label": "ShrinkWrap",
+      "tooltip": "ShrinkWrap",
+      "icon": "icons/aaa-09.png",
+      "action": {
+        "type": "maya_menu",
+        "id": "Deform/ShrinkWrap",
+        "space_type": "VIEW_3D"
+      },
+      "aaa_maya_slot": 9,
+      "aaa_base_icon": "MOD_SHRINKWRAP",
+      "aaa_caption": "包裹"
+    },
+    {
+      "type": "action",
+      "label": "Polygon Type",
+      "tooltip": "Polygon Type",
+      "icon": "icons/aaa-10.png",
+      "action": {
+        "type": "maya_menu",
+        "id": "Create/Polygon Type",
+        "space_type": "VIEW_3D"
+      },
+      "aaa_maya_slot": 10,
+      "aaa_base_icon": "FONT_DATA",
+      "aaa_caption": "文字"
+    },
+    {
+      "type": "action",
+      "label": "多套 UV",
+      "tooltip": "选中可见且拥有两套以上 UV 的物体",
+      "icon": "icons/aaa-11.png",
+      "action": {
+        "type": "operator",
+        "id": "aaa_shelf.tool",
+        "space_type": "VIEW_3D",
+        "properties": {
+          "tool": "MULTI_UV"
+        }
+      },
+      "aaa_maya_slot": 11,
+      "aaa_base_icon": "UV",
+      "aaa_caption": "多套UV"
+    },
+    {
+      "type": "action",
+      "label": "Use Constraints",
+      "tooltip": "按面边数、面积、边界或非流形状态选择",
+      "icon": "icons/aaa-13.png",
+      "action": {
+        "type": "operator",
+        "id": "aaa_shelf.tool",
+        "space_type": "VIEW_3D",
+        "properties": {
+          "tool": "CONSTRAINT"
+        }
+      },
+      "aaa_maya_slot": 13,
+      "aaa_base_icon": "FILTER",
+      "aaa_caption": "筛选面"
+    },
+    {
+      "type": "action",
+      "label": "Hierarchy",
+      "tooltip": "Hierarchy",
+      "icon": "icons/aaa-14.png",
+      "action": {
+        "type": "maya_menu",
+        "id": "Select/Hierarchy",
+        "space_type": "VIEW_3D"
+      },
+      "aaa_maya_slot": 14,
+      "aaa_base_icon": "OUTLINER",
+      "aaa_caption": "层级"
+    },
+    {
+      "type": "action",
+      "label": "Snap Together",
+      "tooltip": "Snap Together",
+      "icon": "icons/aaa-15.png",
+      "action": {
+        "type": "maya_menu",
+        "id": "Modify/Snap Together Tool",
+        "space_type": "VIEW_3D"
+      },
+      "aaa_maya_slot": 15,
+      "aaa_base_icon": "SNAP_ON",
+      "aaa_caption": "吸附"
+    },
+    {
+      "type": "action",
+      "label": "Circle",
+      "tooltip": "变圆面板 · 连续／环形选边，按指定直径、均布和平面化对齐",
+      "icon": "icons/aaa-16.png",
+      "action": {
+        "type": "operator",
+        "id": "aaa_shelf.circle_panel",
+        "space_type": "VIEW_3D",
+        "properties": {}
+      },
+      "aaa_maya_slot": 16,
+      "aaa_base_icon": "MESH_CIRCLE",
+      "aaa_caption": "变圆"
+    },
+    {
+      "type": "action",
+      "label": "Fill Hole",
+      "tooltip": "Fill Hole",
+      "icon": "icons/aaa-17.png",
+      "action": {
+        "type": "maya_menu",
+        "id": "Mesh/Fill Hole",
+        "space_type": "VIEW_3D"
+      },
+      "aaa_maya_slot": 17,
+      "aaa_base_icon": "FACESEL",
+      "aaa_caption": "补洞"
+    },
+    {
+      "type": "action",
+      "label": "Cleanup",
+      "tooltip": "Cleanup",
+      "icon": "icons/aaa-18.png",
+      "action": {
+        "type": "maya_menu",
+        "id": "Mesh/Cleanup...",
+        "space_type": "VIEW_3D"
+      },
+      "aaa_maya_slot": 18,
+      "aaa_base_icon": "MODIFIER",
+      "aaa_caption": "清理"
+    },
+    {
+      "type": "action",
+      "label": "Import",
+      "tooltip": "Import",
+      "icon": "icons/aaa-19.png",
+      "action": {
+        "type": "maya_menu",
+        "id": "File/Import...",
+        "space_type": "VIEW_3D"
+      },
+      "aaa_maya_slot": 19,
+      "aaa_base_icon": "IMPORT",
+      "aaa_caption": "导入"
+    },
+    {
+      "type": "action",
+      "label": "Export Selection",
+      "tooltip": "Export Selection",
+      "icon": "icons/aaa-20.png",
+      "action": {
+        "type": "maya_menu",
+        "id": "File/Export Selection...",
+        "space_type": "VIEW_3D"
+      },
+      "aaa_maya_slot": 20,
+      "aaa_base_icon": "EXPORT",
+      "aaa_caption": "导出"
+    },
+    {
+      "type": "action",
+      "label": "Unlock Normals",
+      "tooltip": "Unlock Normals",
+      "icon": "icons/aaa-21.png",
+      "action": {
+        "type": "maya_menu",
+        "id": "Mesh Display/Unlock Normals",
+        "space_type": "VIEW_3D"
+      },
+      "aaa_maya_slot": 21,
+      "aaa_base_icon": "UNLOCKED",
+      "aaa_caption": "解法线"
+    },
+    {
+      "type": "action",
+      "label": "Set to Face",
+      "tooltip": "Set to Face",
+      "icon": "icons/aaa-22.png",
+      "action": {
+        "type": "maya_menu",
+        "id": "Mesh Display/Set to Face",
+        "space_type": "VIEW_3D"
+      },
+      "aaa_maya_slot": 22,
+      "aaa_base_icon": "NORMALS_FACE",
+      "aaa_caption": "面法线"
+    },
+    {
+      "type": "action",
+      "label": "Soften/Harden Edges",
+      "tooltip": "Soften/Harden Edges",
+      "icon": "icons/aaa-23.png",
+      "action": {
+        "type": "maya_menu",
+        "id": "Mesh Display/Soften/Harden Edges",
+        "space_type": "VIEW_3D"
+      },
+      "aaa_maya_slot": 23,
+      "aaa_base_icon": "SHARPCURVE",
+      "aaa_caption": "软硬边"
+    },
+    {
+      "type": "action",
+      "label": "Quadrangulate",
+      "tooltip": "按 30° 阈值将三角面合并为四边面并保留 UV、锐边、材质边界",
+      "icon": "icons/aaa-24.png",
+      "action": {
+        "type": "operator",
+        "id": "aaa_shelf.tool",
+        "space_type": "VIEW_3D",
+        "properties": {
+          "tool": "QUAD"
+        }
+      },
+      "aaa_maya_slot": 24,
+      "aaa_base_icon": "MESH_GRID",
+      "aaa_caption": "四边化"
+    },
+    {
+      "type": "action",
+      "label": "Triangulate",
+      "tooltip": "将选面或选中物体三角化",
+      "icon": "icons/aaa-25.png",
+      "action": {
+        "type": "operator",
+        "id": "aaa_shelf.tool",
+        "space_type": "VIEW_3D",
+        "properties": {
+          "tool": "TRI"
+        }
+      },
+      "aaa_maya_slot": 25,
+      "aaa_base_icon": "MOD_TRIANGULATE",
+      "aaa_caption": "三角化"
+    },
+    {
+      "type": "action",
+      "label": "Lambert",
+      "tooltip": "创建 Diffuse BSDF 材质，赋予所选对象或面",
+      "icon": "icons/aaa-26.png",
+      "action": {
+        "type": "operator",
+        "id": "aaa_shelf.tool",
+        "space_type": "VIEW_3D",
+        "properties": {
+          "tool": "LAMBERT"
+        }
+      },
+      "aaa_maya_slot": 26,
+      "aaa_base_icon": "MATERIAL",
+      "aaa_caption": "漫反射"
+    },
+    {
+      "type": "action",
+      "label": "Standard Surface",
+      "tooltip": "创建并赋予 Principled BSDF 材质",
+      "icon": "icons/aaa-27.png",
+      "action": {
+        "type": "operator",
+        "id": "allset.assign_new_material",
+        "space_type": "VIEW_3D",
+        "properties": {
+          "kind": "standardSurface"
+        }
+      },
+      "aaa_maya_slot": 27,
+      "aaa_base_icon": "SHADING_RENDERED",
+      "aaa_caption": "标准材"
+    },
+    {
+      "type": "action",
+      "label": "dupeF",
+      "tooltip": "复制选中的面并分离成独立物体",
+      "icon": "icons/aaa-28.png",
+      "action": {
+        "type": "operator",
+        "id": "aaa_shelf.tool",
+        "space_type": "VIEW_3D",
+        "properties": {
+          "tool": "DUP_FACE"
+        }
+      },
+      "aaa_maya_slot": 28,
+      "aaa_base_icon": "DUPLICATE",
+      "aaa_caption": "复制面"
+    },
+    {
+      "type": "action",
+      "label": "extract",
+      "tooltip": "extract",
+      "icon": "icons/aaa-29.png",
+      "action": {
+        "type": "maya_menu",
+        "id": "Edit Mesh/Extract",
+        "space_type": "VIEW_3D"
+      },
+      "aaa_maya_slot": 29,
+      "aaa_base_icon": "MOD_EXPLODE",
+      "aaa_caption": "提取面"
+    },
+    {
+      "type": "action",
+      "label": "cmbine",
+      "tooltip": "将所选网格合并到活动对象并保留其名称和原点",
+      "icon": "icons/aaa-30.png",
+      "action": {
+        "type": "operator",
+        "id": "aaa_shelf.tool",
+        "space_type": "VIEW_3D",
+        "properties": {
+          "tool": "JOIN"
+        }
+      },
+      "aaa_maya_slot": 30,
+      "aaa_base_icon": "AUTOMERGE_ON",
+      "aaa_caption": "合并"
+    },
+    {
+      "type": "action",
+      "label": "Reverse",
+      "tooltip": "翻转所选面或所选网格的法线",
+      "icon": "icons/aaa-31.png",
+      "action": {
+        "type": "operator",
+        "id": "aaa_shelf.tool",
+        "space_type": "VIEW_3D",
+        "properties": {
+          "tool": "REVERSE"
+        }
+      },
+      "aaa_maya_slot": 31,
+      "aaa_base_icon": "NORMALS_FACE",
+      "aaa_caption": "反法线"
+    },
+    {
+      "type": "action",
+      "label": "Lattice",
+      "tooltip": "Lattice",
+      "icon": "icons/aaa-32.png",
+      "action": {
+        "type": "maya_menu",
+        "id": "Deform/Lattice",
+        "space_type": "VIEW_3D"
+      },
+      "aaa_maya_slot": 32,
+      "aaa_base_icon": "MOD_LATTICE",
+      "aaa_caption": "晶格"
+    },
+    {
+      "type": "action",
+      "label": "Bend",
+      "tooltip": "Bend",
+      "icon": "icons/aaa-33.png",
+      "action": {
+        "type": "maya_menu",
+        "id": "Deform/Nonlinear/Bend",
+        "space_type": "VIEW_3D"
+      },
+      "aaa_maya_slot": 33,
+      "aaa_base_icon": "MOD_SIMPLEDEFORM",
+      "aaa_caption": "弯曲"
+    },
+    {
+      "type": "action",
+      "label": "Edges to Curve",
+      "tooltip": "将所选边按相连路径精确转换成折线曲线",
+      "icon": "icons/aaa-34.png",
+      "action": {
+        "type": "operator",
+        "id": "aaa_shelf.tool",
+        "space_type": "VIEW_3D",
+        "properties": {
+          "tool": "EDGE_CURVE"
+        }
+      },
+      "aaa_maya_slot": 34,
+      "aaa_base_icon": "CURVE_DATA",
+      "aaa_caption": "边转线"
+    },
+    {
+      "type": "action",
+      "label": "EP Curve",
+      "tooltip": "EP Curve",
+      "icon": "icons/aaa-35.png",
+      "action": {
+        "type": "maya_menu",
+        "id": "Create/Curve Tools/EP Curve Tool",
+        "space_type": "VIEW_3D"
+      },
+      "aaa_maya_slot": 35,
+      "aaa_base_icon": "CURVE_BEZCURVE",
+      "aaa_caption": "画曲线"
+    },
+    {
+      "type": "action",
+      "label": "Rebuild Curve",
+      "tooltip": "Rebuild Curve",
+      "icon": "icons/aaa-36.png",
+      "action": {
+        "type": "maya_menu",
+        "id": "Curves/Rebuild",
+        "space_type": "VIEW_3D"
+      },
+      "aaa_maya_slot": 36,
+      "aaa_base_icon": "CURVE_NCURVE",
+      "aaa_caption": "重建线"
+    },
+    {
+      "type": "action",
+      "label": "Add Points",
+      "tooltip": "Add Points",
+      "icon": "icons/aaa-37.png",
+      "action": {
+        "type": "maya_menu",
+        "id": "Curves/Add Points Tool",
+        "space_type": "VIEW_3D"
+      },
+      "aaa_maya_slot": 37,
+      "aaa_base_icon": "ADD",
+      "aaa_caption": "加点"
+    },
+    {
+      "type": "action",
+      "label": "Sweep Mesh",
+      "tooltip": "Sweep Mesh",
+      "icon": "icons/aaa-38.png",
+      "action": {
+        "type": "maya_menu",
+        "id": "Create/Sweep Mesh",
+        "space_type": "VIEW_3D"
+      },
+      "aaa_maya_slot": 38,
+      "aaa_base_icon": "MOD_SKIN",
+      "aaa_caption": "扫掠"
+    },
+    {
+      "type": "action",
+      "label": "Freeze Transform",
+      "tooltip": "Freeze Transform",
+      "icon": "icons/aaa-39.png",
+      "action": {
+        "type": "maya_menu",
+        "id": "Modify/Freeze Transformations",
+        "space_type": "VIEW_3D"
+      },
+      "aaa_maya_slot": 39,
+      "aaa_base_icon": "ORIENTATION_GLOBAL",
+      "aaa_caption": "冻结"
+    },
+    {
+      "type": "action",
+      "label": "Delete History",
+      "tooltip": "Delete History",
+      "icon": "icons/aaa-40.png",
+      "action": {
+        "type": "maya_menu",
+        "id": "Edit/Delete by Type/History",
+        "space_type": "VIEW_3D"
+      },
+      "aaa_maya_slot": 40,
+      "aaa_base_icon": "X",
+      "aaa_caption": "删历史"
+    },
+    {
+      "type": "action",
+      "label": "Optimize Scene",
+      "tooltip": "Optimize Scene",
+      "icon": "icons/aaa-41.png",
+      "action": {
+        "type": "maya_menu",
+        "id": "File/Optimize Scene Size",
+        "space_type": "VIEW_3D"
+      },
+      "aaa_maya_slot": 41,
+      "aaa_base_icon": "BRUSH_DATA",
+      "aaa_caption": "优化"
+    },
+    {
+      "type": "action",
+      "label": "坐标中心",
+      "tooltip": "把选中网格的原点移到世界包围盒底部中心，保留模型位置",
+      "icon": "icons/aaa-42.png",
+      "action": {
+        "type": "operator",
+        "id": "aaa_shelf.tool",
+        "space_type": "VIEW_3D",
+        "properties": {
+          "tool": "BASE_ORIGIN"
+        }
+      },
+      "aaa_maya_slot": 42,
+      "aaa_base_icon": "OBJECT_ORIGIN",
+      "aaa_caption": "底原点"
+    },
+    {
+      "type": "action",
+      "label": "Center Pivot",
+      "tooltip": "Center Pivot",
+      "icon": "icons/aaa-43.png",
+      "action": {
+        "type": "maya_menu",
+        "id": "Modify/Center Pivot",
+        "space_type": "VIEW_3D"
+      },
+      "aaa_maya_slot": 43,
+      "aaa_base_icon": "PIVOT_MEDIAN",
+      "aaa_caption": "居中点"
+    },
+    {
+      "type": "action",
+      "label": "相机裁剪",
+      "tooltip": "设定摄影机及视图的裁剪范围，并在当前视图层隐藏本地相机、锁定选择",
+      "icon": "icons/aaa-44.png",
+      "action": {
+        "type": "operator",
+        "id": "aaa_shelf.tool",
+        "space_type": "VIEW_3D",
+        "properties": {
+          "tool": "CAMERA"
+        }
+      },
+      "aaa_maya_slot": 44,
+      "aaa_base_icon": "CAMERA_DATA",
+      "aaa_caption": "裁剪"
+    },
+    {
+      "label": "批量导出",
+      "aaa_maya_slot": 46,
+      "icon": "icons/aaa-46.png",
+      "type": "action",
+      "tooltip": "导出所选模型组为 FBX／OBJ，可合并、分开和截取视口预览",
+      "action": {
+        "type": "operator",
+        "id": "aaa_shelf.export_files",
+        "space_type": "VIEW_3D",
+        "properties": {}
+      },
+      "aaa_base_icon": "EXPORT",
+      "aaa_caption": "批导出"
+    },
+    {
+      "type": "action",
+      "label": "检查重名",
+      "tooltip": "按名称去掉命名空间及 Blender 自动编号后检查重复",
+      "icon": "icons/aaa-47.png",
+      "action": {
+        "type": "operator",
+        "id": "aaa_shelf.tool",
+        "space_type": "VIEW_3D",
+        "properties": {
+          "tool": "NAMES"
+        }
+      },
+      "aaa_maya_slot": 47,
+      "aaa_base_icon": "SORTALPHA",
+      "aaa_caption": "查重名"
+    },
+    {
+      "type": "action",
+      "label": "简易材质",
+      "tooltip": "材质列表 · 刷新、选中材质对象、赋予或查看材质",
+      "icon": "icons/aaa-48.png",
+      "action": {
+        "type": "operator",
+        "id": "aaa_shelf.material_manager",
+        "space_type": "VIEW_3D",
+        "properties": {}
+      },
+      "aaa_maya_slot": 48,
+      "aaa_base_icon": "MATERIAL",
+      "aaa_caption": "材质"
+    },
+    {
+      "type": "action",
+      "label": "法线选择",
+      "tooltip": "按 X/Y/Z、正负朝向和阈值选择面",
+      "icon": "icons/aaa-49.png",
+      "action": {
+        "type": "operator",
+        "id": "aaa_shelf.tool",
+        "space_type": "VIEW_3D",
+        "properties": {
+          "tool": "NORMAL"
+        }
+      },
+      "aaa_maya_slot": 49,
+      "aaa_base_icon": "NORMALS_FACE",
+      "aaa_caption": "法线选"
+    },
+    {
+      "type": "action",
+      "label": "Quick Pipe",
+      "tooltip": "从选中曲线或边路径生成带半径的管道",
+      "icon": "icons/aaa-50.png",
+      "action": {
+        "type": "operator",
+        "id": "aaa_shelf.tool",
+        "space_type": "VIEW_3D",
+        "properties": {
+          "tool": "PIPE"
+        }
+      },
+      "aaa_maya_slot": 50,
+      "aaa_base_icon": "CURVE_DATA",
+      "aaa_caption": "管道"
+    },
+    {
+      "type": "action",
+      "label": "RizomUV",
+      "tooltip": "Blender UV 编辑器与 RizomUV 手动 OBJ 交换",
+      "icon": "icons/aaa-52.png",
+      "action": {
+        "type": "operator",
+        "id": "aaa_shelf.tool",
+        "space_type": "VIEW_3D",
+        "properties": {
+          "tool": "RIZOM"
+        }
+      },
+      "aaa_maya_slot": 52,
+      "aaa_base_icon": "UV",
+      "aaa_caption": "外部UV"
+    },
+    {
+      "type": "action",
+      "label": "批量替换",
+      "tooltip": "用活动物体替换所选目标，匹配位置、旋转及缩放",
+      "icon": "icons/aaa-53.png",
+      "action": {
+        "type": "operator",
+        "id": "aaa_shelf.tool",
+        "space_type": "VIEW_3D",
+        "properties": {
+          "tool": "REPLACE"
+        }
+      },
+      "aaa_maya_slot": 53,
+      "aaa_base_icon": "FILE_REFRESH",
+      "aaa_caption": "批替换"
+    },
+    {
+      "type": "action",
+      "label": "楼梯",
+      "tooltip": "选两个顶点生成楼梯，可调级数、宽度和对齐",
+      "icon": "icons/aaa-54.png",
+      "action": {
+        "type": "operator",
+        "id": "aaa_shelf.tool",
+        "space_type": "VIEW_3D",
+        "properties": {
+          "tool": "STAIRS"
+        }
+      },
+      "aaa_maya_slot": 54,
+      "aaa_base_icon": "MOD_BUILD",
+      "aaa_caption": "楼梯"
+    },
+    {
+      "type": "action",
+      "label": "去重复",
+      "tooltip": "按世界坐标和面拓扑检查重叠模型，可预览或删除",
+      "icon": "icons/aaa-56.png",
+      "action": {
+        "type": "operator",
+        "id": "aaa_shelf.tool",
+        "space_type": "VIEW_3D",
+        "properties": {
+          "tool": "DUPLICATE"
+        }
+      },
+      "aaa_maya_slot": 56,
+      "aaa_base_icon": "DUPLICATE",
+      "aaa_caption": "去重"
+    },
+    {
+      "type": "action",
+      "label": "SENEiL",
+      "tooltip": "在编辑模式对选中边或环执行间隔选取",
+      "icon": "icons/aaa-57.png",
+      "action": {
+        "type": "operator",
+        "id": "mesh.select_nth",
+        "space_type": "VIEW_3D",
+        "properties": {}
+      },
+      "aaa_maya_slot": 57,
+      "aaa_base_icon": "EDGESEL",
+      "aaa_caption": "隔边选"
+    },
+    {
+      "label": "GZHJ",
+      "aaa_maya_slot": 60,
+      "icon": "icons/aaa-60.png",
+      "type": "action",
+      "tooltip": "UV 集管理 · 保留第一套 UV，重命名并清理多余 UV 集",
+      "action": {
+        "type": "operator",
+        "id": "aaa_shelf.uv_group",
+        "space_type": "VIEW_3D",
+        "properties": {}
+      },
+      "aaa_base_icon": "UV",
+      "aaa_caption": "UV集"
+    },
+    {
+      "type": "action",
+      "label": "网格清理",
+      "tooltip": "预览或删除重合面，或统一重算法线",
+      "icon": "icons/aaa-63.png",
+      "action": {
+        "type": "operator",
+        "id": "aaa_shelf.tool",
+        "space_type": "VIEW_3D",
+        "properties": {
+          "tool": "CLEANER"
+        }
+      },
+      "aaa_maya_slot": 63,
+      "aaa_base_icon": "MODIFIER",
+      "aaa_caption": "网格修"
+    }
+  ]
+}
