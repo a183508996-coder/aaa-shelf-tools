@@ -7,6 +7,8 @@ from pathlib import Path
 
 import bpy
 
+from .shelf_captions import restore_shelf_rows
+
 
 def comparable(entry):
     return [{**button, "icon": Path(button.get("icon", "")).name} for button in entry["buttons"]]
@@ -67,6 +69,8 @@ def import_shelf(context):
         shelf_store.reload_user()
 
     shelf_store.set_current(context, "USER:" + name)
+    context.preferences.is_dirty = True
+    restore_shelf_rows(context)
     for window in context.window_manager.windows:
         for area in window.screen.areas:
             area.tag_redraw()

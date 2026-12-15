@@ -1,8 +1,10 @@
+import math
+
 import bmesh
 import bpy
 from bpy.props import BoolProperty, CollectionProperty, EnumProperty, FloatProperty, IntProperty, PointerProperty, StringProperty
 
-from . import geometry
+from . import circle, file_tools, geometry
 
 
 class AAA_PG_material_row(bpy.types.PropertyGroup):
@@ -123,36 +125,67 @@ class AAA_OT_material_action(bpy.types.Operator):
 
 class AAA_OT_material_manager(bpy.types.Operator):
     bl_idname = "aaa_shelf.material_manager"
-    bl_label = "简易材质管理器"
+    bl_label = "打开简易材质管理器"
     bl_options = {"INTERNAL"}
 
-    def invoke(self, context, event):
-        refresh_materials(context.window_manager.aaa_shelf_material_state)
-        return context.window_manager.invoke_popup(self, width=420)
-
     def execute(self, context):
+        area = context.area
+        if area is None or area.type != "VIEW_3D":
+            area = file_tools.workspace_area(context).get("area")
+        if area is None or context.window is None:
+            self.report({"WARNING"}, "请先打开一个 3D 视图")
+            return {"CANCELLED"}
+        refresh_materials(context.window_manager.aaa_shelf_material_state)
+        window_id, area_id = context.window.as_pointer(), area.as_pointer()
+        attempts = 20
+
+        def open_sidebar():
+            nonlocal attempts
+            window = next((win for win in bpy.context.window_manager.windows
+                           if win.as_pointer() == window_id), None)
+            area = next((item for item in window.screen.areas if item.as_pointer() == area_id), None) if window else None
+            if area is None or area.type != "VIEW_3D" or not hasattr(bpy.types.WindowManager, "aaa_shelf_material_state"):
+                return None
+            main = next(part for part in area.regions if part.type == "WINDOW")
+            with bpy.context.temp_override(window=window, area=area, region=main):
+                area.spaces.active.show_region_ui = True
+            region = next((part for part in area.regions if part.type == "UI"), None)
+            if region is not None and region.width > 1:
+                try:
+                    region.active_panel_category = "AAA"
+                except (AttributeError, TypeError):
+                    pass  # The sidebar has to draw its tabs before Blender allows the assignment.
+                if region.active_panel_category == "AAA":
+                    area.tag_redraw()
+                    return None
+            area.tag_redraw()
+            attempts -= 1
+            return 0.05 if attempts else None
+
+        bpy.app.timers.register(open_sidebar)
         return {"FINISHED"}
+
+
+class AAA_PT_material_manager(bpy.types.Panel):
+    bl_idname = "AAA_PT_material_manager"
+    bl_label = "简易材质管理器"
+    bl_space_type = "VIEW_3D"
+    bl_region_type = "UI"
+    bl_category = "AAA"
 
     def draw(self, context):
         layout = self.layout
         state = context.window_manager.aaa_shelf_material_state
-        layout.label(text="简易材质管理器", icon="MATERIAL")
         layout.prop(state, "exclude_linked")
-        layout.label(text="材质列表")
-        layout.template_list("AAA_UL_material_rows", "", state, "items", state, "active", rows=11)
-        row = layout.row(align=True)
+        layout.template_list("AAA_UL_material_rows", "", state, "items", state, "active", rows=8)
+        actions = layout.column(align=True)
         for action, name, icon in (
             ("REFRESH", "刷新列表", "FILE_REFRESH"),
             ("SELECT", "选中材质对象", "RESTRICT_SELECT_OFF"),
             ("ASSIGN", "赋予材质", "MATERIAL"),
             ("INSPECT", "查看材质", "PROPERTIES"),
         ):
-            row.operator("aaa_shelf.material_action", text=name, icon=icon).action = action
-
-
-def selected_circle_vertices(obj):
-    bm = bmesh.from_edit_mesh(obj.data)
-    return [vert for vert in bm.verts if vert.select and not vert.hide]
+            actions.operator("aaa_shelf.material_action", text=name, icon=icon).action = action
 
 
 class AAA_OT_circle(bpy.types.Operator):
@@ -160,12 +193,14 @@ class AAA_OT_circle(bpy.types.Operator):
     bl_label = "变圆工具"
     bl_options = {"REGISTER", "UNDO"}
 
-    fit: EnumProperty(name="拟合方式", items=[("best", "最佳拟合", ""), ("inside", "向内拟合", "")])
+    fit: EnumProperty(name="拟合方式", items=[("best", "平均半径", ""), ("inside", "向内拟合", "")])
     custom_diameter: BoolProperty(name="指定直径", default=False)
     diameter: FloatProperty(name="直径", default=2.0, min=0.000001, soft_max=1000, subtype="DISTANCE")
     flatten: BoolProperty(name="平面化", default=True)
     regular: BoolProperty(name="均匀分布", default=True)
-    angle: FloatProperty(name="旋转角度", subtype="ANGLE")
+    angle: FloatProperty(name="闭环旋转角度", subtype="ANGLE")
+    custom_arc: BoolProperty(name="指定弧角")
+    arc_angle: FloatProperty(name="弧角", default=math.pi, min=math.radians(1), max=math.radians(359), subtype="ANGLE")
     influence: FloatProperty(name="影响强度", default=100, min=0, max=100, subtype="PERCENTAGE")
     lock_x: BoolProperty(name="X")
     lock_y: BoolProperty(name="Y")
@@ -187,6 +222,9 @@ class AAA_OT_circle(bpy.types.Operator):
         layout.prop(self, "regular")
         layout.prop(self, "flatten")
         layout.prop(self, "angle")
+        layout.prop(self, "custom_arc")
+        if self.custom_arc:
+            layout.prop(self, "arc_angle")
         layout.prop(self, "influence", slider=True)
         locks = layout.row(align=True)
         locks.label(text="锁定轴")
@@ -198,45 +236,24 @@ class AAA_OT_circle(bpy.types.Operator):
         if not obj or obj.type != "MESH" or context.mode != "EDIT_MESH":
             self.report({"WARNING"}, "请在网格编辑模式选中边环，或至少三个相连顶点")
             return {"CANCELLED"}
-        operator = bpy.ops.mesh.looptools_circle
-        if not operator.poll():
-            self.report({"WARNING"}, "请在编辑模式启用 LoopTools 并选中网格边环")
+        fitted, moved = circle.align_selection(context, self)
+        if not fitted:
+            self.report({"WARNING"}, "请选择闭合边环、面边界，或至少三个不分叉的相连顶点")
             return {"CANCELLED"}
-        bm = bmesh.from_edit_mesh(obj.data)
-        bm.verts.index_update()
-        selected = selected_circle_vertices(obj)
-        if len(selected) < 3:
-            self.report({"WARNING"}, "请选择至少三个顶点或一圈边")
-            return {"CANCELLED"}
-        before = {vert.index: vert.co.copy() for vert in selected}
-        try:
-            result = operator("EXEC_DEFAULT", fit=self.fit, flatten=self.flatten, regular=self.regular,
-                              custom_radius=self.custom_diameter, radius=self.diameter * 0.5,
-                              angle=self.angle, influence=self.influence, lock_x=self.lock_x,
-                              lock_y=self.lock_y, lock_z=self.lock_z)
-        except RuntimeError as error:
-            self.report({"WARNING"}, str(error))
-            return {"CANCELLED"}
-        if "FINISHED" not in result:
-            return {"CANCELLED"}
-        bm = bmesh.from_edit_mesh(obj.data)
-        moved = sum((vert.co - before[vert.index]).length_squared > 1.0e-12
-                    for vert in bm.verts if vert.index in before)
-        if not moved:
-            self.report({"INFO"}, "顶点位置未变化，请确认选择了有效边环、直径或影响强度")
-        else:
-            self.report({"INFO"}, f"已调整 {moved} 个顶点")
+        self.report({"INFO"}, f"已调整 {moved} 个顶点" if moved else "顶点已经符合设置")
         return {"FINISHED"}
 
 
 class AAA_PG_circle_state(bpy.types.PropertyGroup):
     options: BoolProperty(name="选项")
-    fit: EnumProperty(name="拟合方式", items=[("best", "最佳拟合", ""), ("inside", "向内拟合", "")])
+    fit: EnumProperty(name="拟合方式", items=[("best", "平均半径", ""), ("inside", "向内拟合", "")])
     custom_diameter: BoolProperty(name="指定直径")
     diameter: FloatProperty(name="直径", default=2.0, min=0.000001, soft_max=1000, subtype="DISTANCE")
     flatten: BoolProperty(name="平面化", default=True)
     regular: BoolProperty(name="均匀分布", default=True)
-    angle: FloatProperty(name="旋转角度", subtype="ANGLE")
+    angle: FloatProperty(name="闭环旋转角度", subtype="ANGLE")
+    custom_arc: BoolProperty(name="指定弧角")
+    arc_angle: FloatProperty(name="弧角", default=math.pi, min=math.radians(1), max=math.radians(359), subtype="ANGLE")
     influence: FloatProperty(name="影响强度", default=100, min=0, max=100, subtype="PERCENTAGE")
     lock_x: BoolProperty(name="X")
     lock_y: BoolProperty(name="Y")
@@ -264,7 +281,7 @@ class AAA_OT_circle_panel_action(bpy.types.Operator):
                 return {"CANCELLED"}
             return bpy.ops.mesh.loop_multi_select(ring=self.action == "RING")
         keys = ("fit", "custom_diameter", "diameter", "flatten", "regular", "angle",
-                "influence", "lock_x", "lock_y", "lock_z")
+                "influence", "lock_x", "lock_y", "lock_z", "custom_arc", "arc_angle")
         try:
             result = bpy.ops.aaa_shelf.circle("EXEC_DEFAULT", True, **{key: getattr(state, key) for key in keys})
         except RuntimeError as error:
@@ -301,6 +318,9 @@ class AAA_OT_circle_panel(bpy.types.Operator):
             value.enabled = state.custom_diameter
             value.prop(state, "diameter", text="")
             options.prop(state, "angle")
+            options.prop(state, "custom_arc")
+            if state.custom_arc:
+                options.prop(state, "arc_angle")
             row = options.row(align=True)
             row.prop(state, "regular")
             row.prop(state, "flatten")
@@ -384,7 +404,7 @@ class AAA_OT_uv_group(bpy.types.Operator):
 
 
 classes = (AAA_PG_material_row, AAA_PG_material_state, AAA_UL_material_rows,
-           AAA_OT_material_action, AAA_OT_material_manager, AAA_OT_circle,
+           AAA_OT_material_action, AAA_OT_material_manager, AAA_PT_material_manager, AAA_OT_circle,
            AAA_PG_circle_state, AAA_OT_circle_panel_action, AAA_OT_circle_panel, AAA_OT_uv_group)
 
 

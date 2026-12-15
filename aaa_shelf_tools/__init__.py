@@ -91,7 +91,8 @@ def convert_image_empty(context):
 
 def show_uv(context):
     workspace = next((w for w in bpy.data.workspaces
-                      if any(area.ui_type == "UV" for screen in w.screens for area in screen.areas)), None)
+                      if any(area.ui_type == "UV" and not shelf_captions.is_kit_row(area)
+                             for screen in w.screens for area in screen.areas)), None)
     if workspace:
         context.window.workspace = workspace
         return

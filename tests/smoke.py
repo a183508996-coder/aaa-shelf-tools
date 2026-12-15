@@ -109,6 +109,37 @@ points = [vert.co.copy() for vert in bmesh.from_edit_mesh(ring.data).verts]
 centre = sum(points, Vector()) / len(points)
 assert max(abs((coord-centre).length-2) for coord in points) < .0001
 bpy.ops.object.mode_set(mode="OBJECT")
+arc_coordinates = [(-2, 0, 0), (-1, 1.3, 0.4), (.2, .7, 0), (1.4, 1.0, -.1), (2, 0, 0)]
+arc = mesh("Open arc", arc_coordinates, edges=[(i, i+1) for i in range(4)])
+arc.scale = (2, 1, 1)
+select(arc)
+bpy.ops.object.mode_set(mode="EDIT")
+ctx.tool_settings.mesh_select_mode = (False, True, False)
+bpy.ops.mesh.select_all(action="SELECT")
+assert tool.circle(custom_arc=True, arc_angle=3.141592653589793) == {"FINISHED"}
+vertices = bmesh.from_edit_mesh(arc.data).verts
+vertices.ensure_lookup_table()
+arc_points = [arc.matrix_world @ vert.co for vert in vertices]
+assert (vertices[0].co - Vector(arc_coordinates[0])).length < .0001
+assert (vertices[4].co - Vector(arc_coordinates[4])).length < .0001
+assert max(abs(p.length - 4) for p in arc_points) < .0001
+segments = [(second-first).length for first, second in zip(arc_points, arc_points[1:])]
+assert max(segments) - min(segments) < .0001
+bpy.ops.object.mode_set(mode="OBJECT")
+
+patch = mesh("Face patch", [(-2,-2,0),(1,-2,0),(2,2,0),(-1,2,0),(.2,0,0)],
+             faces=[(0,1,4),(1,2,4),(2,3,4),(3,0,4)])
+select(patch)
+bpy.ops.object.mode_set(mode="EDIT")
+ctx.tool_settings.mesh_select_mode = (False, False, True)
+bpy.ops.mesh.select_all(action="SELECT")
+assert tool.circle(custom_diameter=True, diameter=6) == {"FINISHED"}
+vertices = bmesh.from_edit_mesh(patch.data).verts
+vertices.ensure_lookup_table()
+assert abs(vertices[4].co.x - .2) < .0001
+assert max(abs(vertices[i].co.length - 3) for i in range(4)) < .0001
+bpy.ops.object.mode_set(mode="OBJECT")
+print("PASS circle fits closed loops, world-space open arcs and selected face perimeters", flush=True)
 wire_a = mesh("Wire A", coords, edges=[(0, 1), (1, 2)])
 wire_b = mesh("Wire B", coords, edges=[(0, 1), (2, 3)])
 assert geometry.duplicate_groups([wire_a, wire_b], "geometry") == []
