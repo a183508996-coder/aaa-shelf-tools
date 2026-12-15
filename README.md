@@ -1,6 +1,6 @@
 # AAA Shelf Tools for Blender
 
-在 Maya Workflow Kit 的顶部 Shelf 使用 AAA 的 54 个工具，保留短中文标签和原来的按钮顺序。包含变圆、材质管理、批量导出、UV 集整理，以及一组已映射到 Blender 和 Maya Workflow Kit 的建模工具。
+在 Maya Workflow Kit 的顶部 Shelf 使用 AAA 的 55 个工具，保留短中文标签和原来的按钮顺序。包含变圆、材质管理、批量导出、UV 集整理，以及一组已映射到 Blender 和 Maya Workflow Kit 的建模工具。
 
 ## 安装
 
@@ -8,7 +8,7 @@
 
 1. 下载并解压 [最新发布页](https://github.com/a183508996-coder/aaa-shelf-tools/releases/latest)中的 `AAA-Shelf-Portable.zip`。里面用来安装的三个 ZIP 保持压缩。
 2. 在 Blender 打开「编辑 → 偏好设置 → 获取扩展」，从右上角菜单选「从磁盘安装」。
-3. 依次安装并启用 `maya-workflow-kit-0.30.0.zip`、`looptools-4.7.7.zip` 和 `aaa_shelf_tools-1.2.0.zip`。
+3. 依次安装并启用 `maya-workflow-kit-0.30.0.zip`、`looptools-4.7.7.zip` 和 `aaa_shelf_tools-1.3.0.zip`。
 4. 在「偏好设置 → 插件」搜索并展开 **AAA Shelf Tools**，点 **导入 AAA 工具架**。回到 Blender 主窗口，点击右上角的 **Maya**，再点顶部的 **AAA**。
 5. 如果禁用了自动保存偏好设置，可以手动选择「保存偏好设置」。
 
@@ -20,6 +20,7 @@
 
 | Shelf 标签 | 操作 |
 | --- | --- |
+| **边线** | 一键开关。在物体模式默认显示所有可见网格，硬边用实线，软边用虚线。可在原生 3D 视图的 `N → AAA → 软硬边线型` 中改为只显示选中网格。视图叠加层需开启，关闭普通线框可避免实线重叠。 |
 | **变圆** | 在网格编辑模式选择一个边环或一组相连顶点，打开面板后点 **对齐**。展开 **选项** 可以调整直径、均匀分布、平面化和影响强度。 |
 | **材质** | 从列表选一个材质，再点 **赋予材质** 或 **查看材质**。勾选多个材质后可批量选择使用它们的对象。在编辑模式只赋予选中的面。对象模式会先隔离被未选中对象共享的网格数据。编辑模式下，网格仍被未选中对象共享时会跳过。 |
 | **批导出** | 在对象模式选择模型或模型组，选目录及 FBX／OBJ，再选 **单独导出** 或 **合并导出**。启用预览图时只选一个模型组，并在视口里对准它。默认保留已有同名导出文件及其配套文件。 |
@@ -40,7 +41,7 @@ blender --command extension build --source-dir aaa_shelf_tools --output-dir dist
 本地回归测试会在临时 Blender 配置中离线安装三个扩展，验证导入、重启、变圆、共享网格、去重和导出。
 
 ```sh
-python tests/test_install.py --blender /path/to/blender --maya-kit /path/to/maya-workflow-kit-0.30.0.zip --looptools /path/to/looptools-4.7.7.zip --extension-zip dist/aaa_shelf_tools-1.2.0.zip
+python tests/test_install.py --blender /path/to/blender --maya-kit /path/to/maya-workflow-kit-0.30.0.zip --looptools /path/to/looptools-4.7.7.zip --extension-zip dist/aaa_shelf_tools-1.3.0.zip
 ```
 
 ## 依赖和许可

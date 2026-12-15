@@ -5,7 +5,7 @@ import bmesh
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, IntProperty, StringProperty
 
-from . import file_tools, geometry as geo, shelf_panels, shelf_captions, portable_import
+from . import file_tools, geometry as geo, shelf_panels, shelf_captions, portable_import, edge_lines
 
 
 TITLES = {
@@ -463,12 +463,14 @@ classes = (AAA_MT_dashboard, AAA_MT_paths, AAA_MT_rizom, AAA_OT_tool, *file_tool
 
 def register():
     shelf_panels.register()
+    edge_lines.register()
     shelf_captions.register()
     for cls in classes:
         bpy.utils.register_class(cls)
 
 
 def unregister():
+    edge_lines.unregister()
     shelf_captions.unregister()
     for cls in reversed(classes):
         bpy.utils.unregister_class(cls)

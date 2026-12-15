@@ -10,7 +10,7 @@ from mathutils import Vector
 
 from bl_ext.user_default.allset import switch
 from bl_ext.user_default.allset.ui import menu_map, shelf_store
-from bl_ext.user_default.aaa_shelf_tools import geometry, portable_import
+from bl_ext.user_default.aaa_shelf_tools import edge_lines, geometry, portable_import
 
 profile = Path(os.environ["AAA_TEST_PROFILE"]).resolve()
 assert Path(shelf_store.store_path()).resolve().is_relative_to(profile)
@@ -25,7 +25,7 @@ assert tool.import_portable() == {"FINISHED"}
 assert tool.import_portable() == {"FINISHED"}
 assert len(shelf_store.user_data()["shelves"]) == 2
 entry = shelf_store.user_shelf("AAA")
-assert len(entry["buttons"]) == 54
+assert len(entry["buttons"]) == 55
 assert shelf_store.current(ctx) == "USER:AAA"
 switch.set_mode(True, layout=False)
 for item in entry["buttons"]:
@@ -45,9 +45,9 @@ shelf_store.save_user()
 assert tool.import_portable() == {"FINISHED"}
 assert tool.import_portable() == {"FINISHED"}
 assert shelf_store.user_shelf("AAA")["buttons"][0]["label"] == "Existing button"
-assert len(shelf_store.user_shelf("AAA（导入1）")["buttons"]) == 54
+assert len(shelf_store.user_shelf("AAA（导入1）")["buttons"]) == 55
 assert bpy.ops.wm.save_userpref() == {"FINISHED"}
-print("PASS clean import, idempotence, same-name shelf preservation, 54 bindings and font", flush=True)
+print("PASS clean import, idempotence, same-name shelf preservation, 55 bindings and font", flush=True)
 
 
 def mesh(name, points, edges=(), faces=()):
@@ -140,3 +140,23 @@ assert tool.export_files(directory=str(out), format="FBX", output_mode="GROUP", 
 assert (out / "Merged.fbx").stat().st_size > 1000
 assert set(ctx.selected_objects) == {a, c, other}
 print("PASS OBJ group hierarchy, MTL overwrite protection, reserved filename, FBX and selection restoration", flush=True)
+
+opts = ctx.window_manager.aaa_edge_lines
+assert opts.enabled and opts.show_all
+assert bpy.ops.aaa_edge_lines.toggle() == {"FINISHED"} and not opts.enabled
+assert bpy.ops.aaa_edge_lines.toggle() == {"FINISHED"} and opts.enabled
+assert bpy.ops.mesh.primitive_cylinder_add(vertices=20, end_fill_type="TRIFAN") == {"FINISHED"}
+cyl = ctx.object
+bm = bmesh.new()
+bm.from_mesh(cyl.data)
+for face in bm.faces:
+    face.smooth = True
+for edge in bm.edges:
+    edge.smooth = edge.calc_face_angle(0.0) < .6
+bm.to_mesh(cyl.data)
+bm.free()
+flags = edge_lines.edge_flags(cyl.data)
+assert len(flags) == 100 and int(flags.sum()) == 40
+ctx.window.scene = bpy.data.scenes.new("Second scene")
+assert ctx.window_manager.aaa_edge_lines.enabled and ctx.window_manager.aaa_edge_lines.show_all
+print("PASS edge-line defaults, toggle, switch of scene, 40 hard and 60 soft cylinder edges", flush=True)

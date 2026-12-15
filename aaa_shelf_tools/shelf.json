@@ -832,6 +832,20 @@
       "aaa_maya_slot": 63,
       "aaa_base_icon": "MODIFIER",
       "aaa_caption": "网格修"
+    },
+    {
+      "label": "软硬边显示",
+      "type": "action",
+      "action": {
+        "type": "operator",
+        "properties": {},
+        "space_type": "VIEW_3D",
+        "id": "aaa_edge_lines.toggle"
+      },
+      "tooltip": "开关 · 物体模式中显示所有可见网格的硬边实线、软边虚线",
+      "aaa_caption": "边线",
+      "icon": "icons/aaa-66.png",
+      "aaa_maya_slot": 66
     }
   ]
 }

@@ -36,11 +36,16 @@ def import_shelf(context):
         item["icon"] = str(icon)
     data = shelf_store.user_data()
     shelves = data["shelves"]
+    full = comparable(entry)
+    previous = [button for button in full if button["action"]["id"] != "aaa_edge_lines.toggle"]
     existing = next((item for item in shelves if (item["name"] == source["name"] or
-                     item.get("aaa_portable_id") == "aaa-shelf-54") and comparable(item) == comparable(entry)), None)
+                     item.get("aaa_portable_id") == "aaa-shelf-54")
+                     and comparable(item) in (full, previous)), None)
     if existing is not None:
         name = existing["name"]
-        for installed, bundled in zip(existing["buttons"], entry["buttons"], strict=True):
+        if len(existing['buttons']) == len(previous):
+            existing['buttons'].append(entry['buttons'][-1])
+        for installed, bundled in zip(existing['buttons'], entry['buttons'], strict=True):
             installed["icon"] = bundled["icon"]
         shelf_store.save_user()
     else:
@@ -71,7 +76,7 @@ def import_shelf(context):
 class AAA_OT_import_portable_shelf(bpy.types.Operator):
     bl_idname = "aaa_shelf.import_portable"
     bl_label = "导入 AAA 工具架"
-    bl_description = "安装 54 个 AAA 按钮、图标和中文标签，保留已有工具架"
+    bl_description = "安装 55 个 AAA 按钮、图标和中文标签，保留已有工具架"
 
     def execute(self, context):
         try:
