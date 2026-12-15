@@ -4,6 +4,8 @@
 
 ## 安装
 
+[在另一台电脑安装 AAA · 中文详细指南](docs/installation-zh-CN.md)
+
 适用 **Blender 5.2 LTS 和 5.3**。安装包已在 Windows 上使用 Blender 5.2.2 和 5.3.0 验证。代码、资源路径和内置字体不依赖 Windows 本机字体，macOS 和 Linux 尚未实机验证。
 
 1. 下载并解压 [最新发布页](https://github.com/a183508996-coder/aaa-shelf-tools/releases/latest)中的 `AAA-Shelf-Portable.zip`。里面用来安装的三个 ZIP 保持压缩。
