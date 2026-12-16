@@ -6,12 +6,18 @@ import json
 from pathlib import Path
 
 import bpy
+from bpy.props import StringProperty
 
-from .shelf_captions import restore_shelf_rows
+from .maya_integration import restore_rows
 
 
 def comparable(entry):
-    return [{**button, "icon": Path(button.get("icon", "")).name} for button in entry["buttons"]]
+    buttons = [{**button, "icon": Path(button.get("icon", "")).name} for button in entry["buttons"]]
+    for button in buttons:
+        if (button.get("aaa_maya_slot") == 52
+                and button.get("tooltip") == "Blender UV 编辑器与 RizomUV 手动 OBJ 交换"):
+            button["tooltip"] = "发送网格到 RizomUV，保存后将 UV 取回原模型"
+    return buttons
 
 
 def available_maya_addon(context):
@@ -49,6 +55,8 @@ def import_shelf(context):
             existing['buttons'].append(entry['buttons'][-1])
         for installed, bundled in zip(existing['buttons'], entry['buttons'], strict=True):
             installed["icon"] = bundled["icon"]
+            if installed.get("aaa_maya_slot") == 52:
+                installed["tooltip"] = bundled["tooltip"]
         shelf_store.save_user()
     else:
         taken = {item["name"] for item in shelves}
@@ -70,7 +78,8 @@ def import_shelf(context):
 
     shelf_store.set_current(context, "USER:" + name)
     context.preferences.is_dirty = True
-    restore_shelf_rows(context)
+    if not bpy.app.background:
+        restore_rows(context)
     for window in context.window_manager.windows:
         for area in window.screen.areas:
             area.tag_redraw()
@@ -95,9 +104,17 @@ class AAA_OT_import_portable_shelf(bpy.types.Operator):
 class AAA_AP_portable(bpy.types.AddonPreferences):
     bl_idname = __package__
 
+    rizom_executable: StringProperty(name="RizomUV 程序", subtype="FILE_PATH")
+    rizom_folder: StringProperty(name="桥接目录（可选）", subtype="DIR_PATH")
+
     def draw(self, context):
         self.layout.operator("aaa_shelf.import_portable", icon="IMPORT")
         self.layout.label(text="载入后，点击 Blender 窗口右上角的 Maya，打开顶部 AAA。")
+        box = self.layout.box()
+        box.label(text="RizomUV 桥接")
+        box.prop(self, "rizom_executable")
+        box.operator("aaa_shelf.rizom_detect")
+        box.prop(self, "rizom_folder")
 
 
 classes = (AAA_OT_import_portable_shelf, AAA_AP_portable)

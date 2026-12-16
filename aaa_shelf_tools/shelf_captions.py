@@ -6,6 +6,8 @@ import sys
 import blf
 import bpy
 
+from . import maya_integration
+
 
 _font = None
 _font_path = str(Path(__file__).with_name("fonts") / "AAA-Shelf-CJK.ttf")
@@ -24,19 +26,6 @@ def caption_font():
     candidate = blf.load(_font_path)
     _font = candidate if candidate >= 0 else None
     return _font
-
-
-def is_kit_row(area):
-    mask = getattr(area.spaces.active, "mask", None)
-    return area.type == "IMAGE_EDITOR" and mask is not None and mask.name in {".AllsetShelf", ".AllsetStrip"}
-
-
-def restore_shelf_rows(context):
-    for window in context.window_manager.windows:
-        for area in window.screen.areas:
-            if area.ui_type == "UV" and is_kit_row(area):
-                area.spaces.active.mode = "VIEW"
-                area.tag_redraw()
 
 
 def draw_captions():
@@ -96,11 +85,15 @@ def follow_maya_shelf():
         if maya:
             shelf = sys.modules.get(maya + ".ui.shelf")
     current = tuple(getattr(shelf, "_handle", ()))
+    if current:
+        maya_integration.restore_rows(bpy.context)
+    if bpy.context.window_manager:
+        maya_keys = bool(current and bpy.context.preferences.addons[maya].preferences.keymap_set == "MAYA")
+        maya_integration.update_isolate_key(bpy.context, maya_keys)
     if current != _base_handlers:
         reset_handler()
         _shelf, _base_handlers = shelf, current
         if current:
-            restore_shelf_rows(bpy.context)
             _handler = bpy.types.SpaceImageEditor.draw_handler_add(draw_captions, (), "WINDOW", "POST_PIXEL")
             for window in bpy.context.window_manager.windows:
                 for area in window.screen.areas:
@@ -119,6 +112,7 @@ def unregister():
     if bpy.app.timers.is_registered(follow_maya_shelf):
         bpy.app.timers.unregister(follow_maya_shelf)
     reset_handler()
+    maya_integration.reset(bpy.context)
     _base_handlers, _shelf = (), None
     if _font is not None:
         blf.unload(_font_path)

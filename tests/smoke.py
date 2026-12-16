@@ -10,7 +10,7 @@ from mathutils import Vector
 
 from bl_ext.user_default.allset import switch
 from bl_ext.user_default.allset.ui import menu_map, shelf_store
-from bl_ext.user_default.aaa_shelf_tools import edge_lines, geometry, portable_import
+from bl_ext.user_default.aaa_shelf_tools import edge_lines, geometry, portable_import, rizom_bridge
 
 profile = Path(os.environ["AAA_TEST_PROFILE"]).resolve()
 assert Path(shelf_store.store_path()).resolve().is_relative_to(profile)
@@ -71,6 +71,36 @@ def select(*objects):
 
 
 coords = [(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)]
+# Rizom may reorder face corners. Only the sending object's active UV set changes.
+receiver = mesh("UV bridge quad", coords, faces=[(0, 1, 2, 3)])
+receiver.data.uv_layers.new(name="Receive")
+other_uv = receiver.data.uv_layers.new(name="Untouched")
+other_uv.uv[0].vector = (.12, .34)
+receiver.data.uv_layers.active_index = 0
+shared = linked_copy(receiver, "UV bridge untouched instance")
+exchange = profile / "rizom"
+exchange.mkdir()
+ctx.view_layer.update()
+script = rizom_bridge.write_exchange(exchange, [receiver], ctx.scene)
+assert "ZomLoad" in script.read_text() and "ZomSave" in script.read_text()
+source = (exchange / "source.obj").read_text().splitlines()
+result = [line for line in source if line.startswith("v ")]
+result += ["vt 0.2 0.4", "vt 0.4 0.4", "vt 0.4 0.8", "vt 0.2 0.8", "f 3/3 2/2 1/1 4/4"]
+output = exchange / "result.obj"
+output.write_text("\n".join(result), encoding="utf-8")
+ctx.window_manager.aaa_rizom_exchange = str(exchange)
+assert tool.rizom_receive() == {"FINISHED"}
+mesh_data = receiver.data
+assert shared.data != mesh_data
+assert (Vector(mesh_data.uv_layers["Receive"].uv[0].vector) - Vector((.2, .4))).length < 1e-5
+assert (Vector(mesh_data.uv_layers["Untouched"].uv[0].vector) - Vector((.12, .34))).length < 1e-5
+result[-1] = "f 1/1 3/3 2/2 4/4"
+output.write_text("\n".join(result), encoding="utf-8")
+before = [tuple(uv.vector) for uv in mesh_data.uv_layers["Receive"].uv]
+assert tool.rizom_receive() == {"CANCELLED"}
+assert before == [tuple(uv.vector) for uv in mesh_data.uv_layers["Receive"].uv]
+print("PASS Rizom UV-only return, reversed faces, shared mesh isolation and topology rejection", flush=True)
+
 a = mesh("Selected quad", coords, faces=[(0, 1, 2, 3)])
 b = linked_copy(a, "Unselected linked")
 uv = a.data.uv_layers.new(name="original")

@@ -10,7 +10,7 @@
 
 1. 下载并解压 [最新发布页](https://github.com/a183508996-coder/aaa-shelf-tools/releases/latest)中的 `AAA-Shelf-Portable.zip`。里面用来安装的三个 ZIP 保持压缩。
 2. 在 Blender 打开「编辑 → 偏好设置 → 获取扩展」，从右上角菜单选「从磁盘安装」。
-3. 依次安装并启用 `maya-workflow-kit-0.30.0.zip`、`looptools-4.7.7.zip` 和 `aaa_shelf_tools-1.3.1.zip`。
+3. 依次安装并启用 `maya-workflow-kit-0.30.0.zip`、`looptools-4.7.7.zip` 和 `aaa_shelf_tools-1.4.0.zip`。
 4. 在「偏好设置 → 插件」搜索并展开 **AAA Shelf Tools**，点 **导入 AAA 工具架**。回到 Blender 主窗口，点击右上角的 **Maya**，再点顶部的 **AAA**。
 5. 如果禁用了自动保存偏好设置，可以手动选择「保存偏好设置」。
 
@@ -30,7 +30,15 @@
 | **去重** | 根据世界坐标、连边和面拓扑找重复网格。先用预览检查，再按需删除；库对象和仍带子物体的对象会跳过。 |
 | **网格修** | 在容差范围内查找重合面，可以预览、删除重合面或统一法线。 |
 
-按钮的完整名称和说明可以悬停查看。批量引用使用 `.blend` 库引用。RizomUV 按钮提供 OBJ 手动交换入口，运行 RizomUV 本体需要单独安装。
+按钮的完整名称和说明可以悬停查看。批量引用使用 `.blend` 库引用。
+
+## RizomUV 桥接
+
+1. 在物体模式选中网格，点击 AAA 中的「外部UV」。首次使用可自动检测 RizomUV，也可以手动选择本机的 RizomUV 程序文件。桥接目录留空时使用 Blender 当前版本的配置目录。
+2. 点击「发送到 RizomUV」。扩展为本次交换创建一个文件夹，写入 OBJ 和 bridge.lua，然后启动本机 RizomUV。
+3. 在 RizomUV 展开或排列 UV，按 Ctrl+S 保存当前的 result.obj，再回 Blender 点击「取回 UV」。结果会写入原网格发送时的活动 UV 集。发送到取回期间请保留面的顶点顺序和拓扑。每个网格往返一套 UV。
+
+已在 Windows 的 RizomUV Virtual Spaces 2025.0 验证发送、排列、保存和取回。Ctrl+1 在 Maya 键位下切换独立显示，并优先于雕刻模式的同键笔刷预设。
 
 ## 从源码构建和测试
 
@@ -43,7 +51,7 @@ blender --command extension build --source-dir aaa_shelf_tools --output-dir dist
 本地回归测试会在临时 Blender 配置中离线安装三个扩展，验证导入、重启、变圆、共享网格、去重和导出。
 
 ```sh
-python tests/test_install.py --blender /path/to/blender --maya-kit /path/to/maya-workflow-kit-0.30.0.zip --looptools /path/to/looptools-4.7.7.zip --extension-zip dist/aaa_shelf_tools-1.3.1.zip
+python tests/test_install.py --blender /path/to/blender --maya-kit /path/to/maya-workflow-kit-0.30.0.zip --looptools /path/to/looptools-4.7.7.zip --extension-zip dist/aaa_shelf_tools-1.4.0.zip
 ```
 
 ## 依赖和许可

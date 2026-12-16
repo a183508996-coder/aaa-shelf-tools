@@ -5,7 +5,7 @@ import bmesh
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, IntProperty, StringProperty
 
-from . import file_tools, geometry as geo, shelf_panels, shelf_captions, portable_import, edge_lines
+from . import file_tools, geometry as geo, shelf_panels, shelf_captions, portable_import, edge_lines, maya_integration, rizom_bridge
 
 
 TITLES = {
@@ -91,7 +91,7 @@ def convert_image_empty(context):
 
 def show_uv(context):
     workspace = next((w for w in bpy.data.workspaces
-                      if any(area.ui_type == "UV" and not shelf_captions.is_kit_row(area)
+                      if any(area.ui_type == "UV" and not maya_integration.row_name(area)
                              for screen in w.screens for area in screen.areas)), None)
     if workspace:
         context.window.workspace = workspace
@@ -137,17 +137,6 @@ class AAA_MT_paths(bpy.types.Menu):
         paths = paths_in_scene()
         for kind, name, path, packed in paths[:25]:
             layout.label(text=f"{kind} · {name} · {path}", icon="FILE_TICK" if packed or Path(path).exists() else "ERROR")
-
-
-class AAA_MT_rizom(bpy.types.Menu):
-    bl_idname = "AAA_MT_rizom"
-    bl_label = "UV 工作流"
-
-    def draw(self, context):
-        layout = self.layout
-        launch_dialog(layout, "SHOW_UV", "打开 Blender UV 编辑器")
-        layout.operator("wm.obj_export", text="导出 OBJ 给 RizomUV").export_selected_objects = True
-        layout.operator("wm.obj_import", text="导入 RizomUV 导出的 OBJ")
 
 
 class AAA_OT_tool(bpy.types.Operator):
@@ -453,18 +442,20 @@ class AAA_OT_tool(bpy.types.Operator):
         if tool == "PATHS":
             return bpy.ops.wm.call_menu(name=AAA_MT_paths.bl_idname)
         if tool == "RIZOM":
-            return bpy.ops.wm.call_menu(name=AAA_MT_rizom.bl_idname)
+            bpy.ops.aaa_shelf.rizom_bridge("INVOKE_DEFAULT")
+            return {"FINISHED"}
         if tool in {"MESH_BUNDLE", "MAYA_TOOLS"}:
             return bpy.ops.wm.call_menu(name=AAA_MT_dashboard.bl_idname)
         raise ValueError(f"未知工具 · {tool}")
 
 
-classes = (AAA_MT_dashboard, AAA_MT_paths, AAA_MT_rizom, AAA_OT_tool, *file_tools.classes, *portable_import.classes)
+classes = (AAA_MT_dashboard, AAA_MT_paths, AAA_OT_tool, *file_tools.classes, *portable_import.classes)
 
 
 def register():
     shelf_panels.register()
     edge_lines.register()
+    rizom_bridge.register()
     shelf_captions.register()
     for cls in classes:
         bpy.utils.register_class(cls)
@@ -472,6 +463,7 @@ def register():
 
 def unregister():
     edge_lines.unregister()
+    rizom_bridge.unregister()
     shelf_captions.unregister()
     for cls in reversed(classes):
         bpy.utils.unregister_class(cls)

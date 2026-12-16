@@ -721,7 +721,7 @@
     {
       "type": "action",
       "label": "RizomUV",
-      "tooltip": "Blender UV 编辑器与 RizomUV 手动 OBJ 交换",
+      "tooltip": "发送网格到 RizomUV，保存后将 UV 取回原模型",
       "icon": "icons/aaa-52.png",
       "action": {
         "type": "operator",
