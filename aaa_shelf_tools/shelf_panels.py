@@ -129,40 +129,10 @@ class AAA_OT_material_manager(bpy.types.Operator):
     bl_options = {"INTERNAL"}
 
     def execute(self, context):
-        area = context.area
-        if area is None or area.type != "VIEW_3D":
-            area = file_tools.workspace_area(context).get("area")
-        if area is None or context.window is None:
+        if not file_tools.show_viewport_sidebar(context, "AAA", "AAA_PT_material_manager"):
             self.report({"WARNING"}, "请先打开一个 3D 视图")
             return {"CANCELLED"}
         refresh_materials(context.window_manager.aaa_shelf_material_state)
-        window_id, area_id = context.window.as_pointer(), area.as_pointer()
-        attempts = 20
-
-        def open_sidebar():
-            nonlocal attempts
-            window = next((win for win in bpy.context.window_manager.windows
-                           if win.as_pointer() == window_id), None)
-            area = next((item for item in window.screen.areas if item.as_pointer() == area_id), None) if window else None
-            if area is None or area.type != "VIEW_3D" or not hasattr(bpy.types.WindowManager, "aaa_shelf_material_state"):
-                return None
-            main = next(part for part in area.regions if part.type == "WINDOW")
-            with bpy.context.temp_override(window=window, area=area, region=main):
-                area.spaces.active.show_region_ui = True
-            region = next((part for part in area.regions if part.type == "UI"), None)
-            if region is not None and region.width > 1:
-                try:
-                    region.active_panel_category = "AAA"
-                except (AttributeError, TypeError):
-                    pass  # The sidebar has to draw its tabs before Blender allows the assignment.
-                if region.active_panel_category == "AAA":
-                    area.tag_redraw()
-                    return None
-            area.tag_redraw()
-            attempts -= 1
-            return 0.05 if attempts else None
-
-        bpy.app.timers.register(open_sidebar)
         return {"FINISHED"}
 
 

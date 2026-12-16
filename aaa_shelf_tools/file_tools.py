@@ -20,6 +20,46 @@ def workspace_area(context):
     return {"area": view, "region": region} if region else {}
 
 
+def show_viewport_sidebar(context, category, panel_id):
+    area = context.area
+    if area is None or area.type != "VIEW_3D":
+        area = workspace_area(context).get("area")
+    if area is None or context.window is None:
+        return False
+
+    window_id, area_id = context.window.as_pointer(), area.as_pointer()
+    attempts = 20
+
+    def reveal():
+        nonlocal attempts
+        manager = bpy.context.window_manager
+        if manager is None or bpy.types.Panel.bl_rna_get_subclass_py(panel_id) is None:
+            return None
+        window = next((item for item in manager.windows if item.as_pointer() == window_id), None)
+        view = next((item for item in window.screen.areas if item.as_pointer() == area_id), None) if window else None
+        if view is None or view.type != "VIEW_3D":
+            return None
+        main = next((region for region in view.regions if region.type == "WINDOW"), None)
+        if main is None:
+            return None
+        with bpy.context.temp_override(window=window, area=view, region=main):
+            view.spaces.active.show_region_ui = True
+        sidebar = next((region for region in view.regions if region.type == "UI"), None)
+        view.tag_redraw()
+        if sidebar is not None and sidebar.width > 1:
+            try:
+                sidebar.active_panel_category = category
+            except (AttributeError, TypeError):
+                pass  # The sidebar must draw its tabs before Blender allows assignment.
+            if sidebar.active_panel_category == category:
+                return None
+        attempts -= 1
+        return 0.05 if attempts else None
+
+    bpy.app.timers.register(reveal)
+    return True
+
+
 def export_stem(name):
     stem = re.sub(r'[<>:"/\\\\|?*\x00-\x1f]', "_", name).strip(" .") or "Model"
     reserved = r"CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|COM[1-9¹²³]|LPT[1-9¹²³]"

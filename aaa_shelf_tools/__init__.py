@@ -442,8 +442,7 @@ class AAA_OT_tool(bpy.types.Operator):
         if tool == "PATHS":
             return bpy.ops.wm.call_menu(name=AAA_MT_paths.bl_idname)
         if tool == "RIZOM":
-            bpy.ops.aaa_shelf.rizom_bridge("INVOKE_DEFAULT")
-            return {"FINISHED"}
+            return bpy.ops.aaa_shelf.rizom_bridge("EXEC_DEFAULT")
         if tool in {"MESH_BUNDLE", "MAYA_TOOLS"}:
             return bpy.ops.wm.call_menu(name=AAA_MT_dashboard.bl_idname)
         raise ValueError(f"未知工具 · {tool}")

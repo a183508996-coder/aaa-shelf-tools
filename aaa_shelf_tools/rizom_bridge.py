@@ -12,6 +12,7 @@ import bpy
 from bpy.props import StringProperty
 from mathutils import Vector, kdtree
 
+from .file_tools import show_viewport_sidebar
 from .geometry import selected_meshes, writable_mesh
 
 
@@ -281,34 +282,51 @@ class AAA_OT_rizom_receive(bpy.types.Operator):
 
 class AAA_OT_rizom_bridge(bpy.types.Operator):
     bl_idname = "aaa_shelf.rizom_bridge"
-    bl_label = "RizomUV 桥接"
+    bl_label = "打开 RizomUV 桥接面板"
+    bl_options = {"INTERNAL"}
 
-    def invoke(self, context, event):
+    def execute(self, context):
+        if not show_viewport_sidebar(context, "RizomUV", "AAA_PT_rizom_bridge"):
+            self.report({"WARNING"}, "请先打开一个 3D 视图")
+            return {"CANCELLED"}
         options = prefs(context)
         if not options.rizom_executable:
             detected = detect_executable()
             if detected:
-                options.rizom_executable = str(detected)
+                options.rizom_executable = os.fspath(detected)
                 context.preferences.is_dirty = True
-        return context.window_manager.invoke_popup(self, width=480)
+        return {"FINISHED"}
+
+
+class AAA_PT_rizom_bridge(bpy.types.Panel):
+    bl_idname = "AAA_PT_rizom_bridge"
+    bl_label = "RizomUV 桥接"
+    bl_space_type = "VIEW_3D"
+    bl_region_type = "UI"
+    bl_category = "RizomUV"
 
     def draw(self, context):
         layout = self.layout
         options = prefs(context)
-        layout.prop(options, "rizom_executable")
-        layout.operator("aaa_shelf.rizom_detect", icon="FILE_REFRESH")
+        settings = layout.column(align=True)
+        settings.label(text="RizomUV 程序")
+        settings.prop(options, "rizom_executable", text="")
+        settings.operator("aaa_shelf.rizom_detect", text="自动检测", icon="FILE_REFRESH")
         layout.prop(options, "rizom_folder")
+
+        actions = layout.column(align=True)
+        actions.operator("aaa_shelf.rizom_send", icon="EXPORT")
+        actions.operator("aaa_shelf.rizom_receive", icon="IMPORT")
+        layout.label(text="在 RizomUV 保存后，回这里取回 UV。")
+
         folder = context.window_manager.aaa_rizom_exchange
         if folder:
             layout.operator("wm.path_open", text="打开本次桥接文件夹", icon="FILE_FOLDER").filepath = folder
-        layout.label(text="发送网格后，在 RizomUV 中编辑并用 Ctrl+S 保存。")
-        row = layout.row(align=True)
-        row.operator("aaa_shelf.rizom_send", icon="EXPORT")
-        row.operator("aaa_shelf.rizom_receive", icon="IMPORT")
         layout.operator("aaa_shelf.tool", text="打开 Blender UV 编辑器").tool = "SHOW_UV"
 
 
-classes = (AAA_OT_rizom_detect, AAA_OT_rizom_send, AAA_OT_rizom_receive, AAA_OT_rizom_bridge)
+classes = (AAA_OT_rizom_detect, AAA_OT_rizom_send, AAA_OT_rizom_receive, AAA_OT_rizom_bridge,
+           AAA_PT_rizom_bridge)
 
 
 def register():
