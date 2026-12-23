@@ -14,7 +14,7 @@
 
 独立的树 JSON 导出扩展也在同一发布页。安装后，从「文件 → 导出 → 树摆放 JSON」使用。
 
-[下载两个独立安装包](https://github.com/a183508996-coder/aaa-shelf-tools/releases/tag/v1.5.2)
+[下载两个独立安装包](https://github.com/a183508996-coder/aaa-shelf-tools/releases/tag/v1.5.3)
 
 
 ## 使用
@@ -54,7 +54,7 @@ blender --command extension build --source-dir aaa_shelf_tools --output-dir dist
 本地回归测试会在临时 Blender 配置中离线安装三个扩展，验证导入、重启、变圆、共享网格、去重和导出。
 
 ```sh
-python tests/test_install.py --blender /path/to/blender --maya-kit /path/to/maya-workflow-kit-0.34.0.zip --looptools /path/to/looptools-4.7.7.zip --extension-zip dist/aaa_shelf_tools-1.5.2.zip
+python tests/test_install.py --blender /path/to/blender --maya-kit /path/to/maya-workflow-kit-0.34.0.zip --looptools /path/to/looptools-4.7.7.zip --extension-zip dist/aaa_shelf_tools-1.5.3.zip
 ```
 
 独立扩展复用同一个导出模块。构建时，将 `aaa_shelf_tools/tree_json.py` 复制为临时目录中的 `__init__.py`，再将 `standalone/tree_json/blender_manifest.toml` 和 `LICENSE` 复制到同一目录，运行 `blender --command extension build --source-dir <临时目录>`。

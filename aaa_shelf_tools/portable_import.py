@@ -16,14 +16,24 @@ from .maya_integration import restore_rows
 LEGACY_LAYOUTS = ('7d6c39c337adc506de4ca081c22241a1058e60b1842b982f88db9f154c76b1fb', '834db2a61a9f8a3a70bb4dd4daa80583130c64347005443c9337bc29ea9cfce4', '822c3e20a7065759f7f3ffed75a5e5fff314d7f8e0b2c55d252b881f1dc5c326')
 
 
+def repair_separator(button):
+    action = button.get("action")
+    if button.get("type") != "separator" and not (
+            isinstance(action, dict) and action.get("type") == "separator"):
+        return button
+    return {
+        **button,
+        "type": "separator",
+        "label": button.get("label") or "Separator",
+        "icon": button.get("icon") or "NONE",
+        "action": {"type": "separator"},
+    }
+
+
 def comparable(entry):
     buttons = []
     for item in entry["buttons"]:
-        button = dict(item)
-        if button.get("type") == "separator":
-            button.setdefault("label", "Separator")
-            button.setdefault("icon", "NONE")
-            button.setdefault("action", {"type": "separator"})
+        button = dict(repair_separator(item))
         if "icon" in button:
             button["icon"] = Path(button["icon"]).name
         if (button.get("aaa_maya_slot") == 52
@@ -54,6 +64,7 @@ def import_shelf(context):
     package_dir = Path(__file__).parent
     source = json.loads((package_dir / "shelf.json").read_text(encoding="utf-8"))
     entry = deepcopy(source)
+    entry["buttons"] = [repair_separator(item) for item in entry["buttons"]]
     expected = sum(item.get("type") != "separator" for item in entry["buttons"])
     for item in entry["buttons"]:
         icon_ref = item.get("icon", "")
@@ -94,8 +105,23 @@ def import_shelf(context):
         if output.is_file() and not backup.exists():
             backup.write_bytes(output.read_bytes())
         merged = {**data, "shelves": [*shelves, entry]}
+    # Customized tabs and factory extras can contain legacy separators too.
+    repaired = {**merged, "shelves": [
+        {**shelf, "buttons": [repair_separator(item) for item in shelf["buttons"]]}
+        for shelf in merged["shelves"]
+    ]}
+    if isinstance(merged.get("extra"), dict):
+        repaired["extra"] = {
+            tab: [repair_separator(item) for item in buttons]
+            for tab, buttons in merged["extra"].items()
+        }
+    if repaired != merged or (existing is not None and updated != existing):
+        # Write a single recovery copy before modifying any existing record.
+        backup = output.with_name("shelves-before-aaa-compatibility-update.json")
+        if output.is_file() and not backup.exists():
+            backup.write_bytes(output.read_bytes())
     staged = output.with_suffix(".aaa-import-tmp")
-    staged.write_text(json.dumps(merged, ensure_ascii=False, indent=2), encoding="utf-8")
+    staged.write_text(json.dumps(repaired, ensure_ascii=False, indent=2), encoding="utf-8")
     staged.replace(output)
     shelf_store.reload_user()
 

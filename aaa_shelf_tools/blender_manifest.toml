@@ -1,6 +1,6 @@
 schema_version = "1.0.0"
 id = "aaa_shelf_tools"
-version = "1.5.2"
+version = "1.5.3"
 name = "AAA Shelf Tools"
 tagline = "Restore the AAA shelf and its Blender tools"
 maintainer = "AAA Shelf"

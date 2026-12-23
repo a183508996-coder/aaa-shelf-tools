@@ -1,7 +1,9 @@
 """Behavior and package regressions, executed by Blender in a test profile."""
 
+import json
 import os
 from pathlib import Path
+from types import SimpleNamespace
 
 import blf
 import bmesh
@@ -49,15 +51,35 @@ for item in entry["buttons"]:
     if item.get("type") == "separator":
         for key in ("label", "icon", "action"):
             item.pop(key)
+fixture = profile / "legacy-shelf.json"
+fixture.write_text(json.dumps(shelf_store.export_data()), encoding="utf-8")
+assert bpy.ops.allset.shelf_load(filepath=str(fixture)) == {"FINISHED"}
+try:
+    shelf.icon_buttons(ctx, "USER:AAA")
+except KeyError as error:
+    assert error.args == ("label",)
+else:
+    raise AssertionError("The legacy file should reproduce the missing-label error")
+
+custom = shelf_store.user_shelf("Custom")
+custom["buttons"] = [{"action": {"type": "separator"}}]
+shelf_store.factory_extras("Polygons", create=True).append({"type": "separator"})
 shelf_store.save_user()
 assert tool.import_portable() == {"FINISHED"}
 assert len(shelf_store.user_data()["shelves"]) == 2
 entry = shelf_store.user_shelf("AAA")
 assert all(item["label"] == "Separator" for item in entry["buttons"] if item.get("type") == "separator")
-print("PASS Shelf draws separators and imports over an earlier malformed layout", flush=True)
+assert shelf_store.user_shelf("Custom")["buttons"][0]["label"] == "Separator"
+assert shelf_store.factory_extras("Polygons")[0]["label"] == "Separator"
+shelf._plan(SimpleNamespace(width=650, height=96), 1.0, "USER:AAA")
+fixture.write_text(json.dumps(shelf_store.export_data()), encoding="utf-8")
+assert bpy.ops.allset.shelf_load(filepath=str(fixture)) == {"FINISHED"}
+shelf._plan(SimpleNamespace(width=650, height=96), 1.0, "USER:AAA")
+print("PASS reproduced legacy JSON crash, repaired tabs, and reloaded the repaired JSON", flush=True)
 
 font = Path(portable_import.__file__).parent / "fonts" / "AAA-Shelf-CJK.ttf"
 assert font.is_file() and blf.load(str(font)) >= 0
+entry = shelf_store.user_shelf("AAA")
 entry["buttons"] = [{"label": "Existing button", "icon": "SCRIPT", "script": ""}]
 entry.pop("aaa_portable_id", None)
 shelf_store.save_user()
