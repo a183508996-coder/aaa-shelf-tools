@@ -6,6 +6,7 @@ import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, IntProperty, StringProperty
 
 from . import file_tools, geometry as geo, shelf_panels, shelf_captions, portable_import, edge_lines, maya_integration, rizom_bridge, tree_json
+from . import scene_tools
 
 
 TITLES = {
@@ -448,7 +449,8 @@ class AAA_OT_tool(bpy.types.Operator):
         raise ValueError(f"未知工具 · {tool}")
 
 
-classes = (AAA_MT_dashboard, AAA_MT_paths, AAA_OT_tool, *file_tools.classes, *portable_import.classes)
+classes = (AAA_MT_dashboard, AAA_MT_paths, AAA_OT_tool, *file_tools.classes,
+           *portable_import.classes, *scene_tools.classes)
 
 
 def register():

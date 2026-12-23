@@ -27,9 +27,17 @@ assert tool.import_portable() == {"FINISHED"}
 assert tool.import_portable() == {"FINISHED"}
 assert len(shelf_store.user_data()["shelves"]) == 2
 entry = shelf_store.user_shelf("AAA")
-assert sum(b.get("type") != "separator" for b in entry["buttons"]) == 54
+assert sum(b.get("type") != "separator" for b in entry["buttons"]) == 55
 assert [b.get("menu") for b in entry["buttons"][1:3]] == ["File/Import...", "File/Export Selection..."]
 assert shelf_store.current(ctx) == "USER:AAA"
+preview_action = next(item for item in entry["buttons"]
+                      if item.get("action", {}).get("id") == "aaa_shelf.batch_rename")
+preview_action.update(label="批量改名 · 界面预览", tooltip="预览按组改名、分段改名和查找替换")
+preview_action["action"]["id"] = "aaa_shelf.rename_preview"
+shelf_store.save_user()
+assert tool.import_portable() == {"FINISHED"}
+assert len(shelf_store.user_data()["shelves"]) == 2
+entry = shelf_store.user_shelf("AAA")
 switch.set_mode(True, layout=False)
 for item in entry["buttons"]:
     if item.get("type") == "separator":
@@ -86,9 +94,9 @@ shelf_store.save_user()
 assert tool.import_portable() == {"FINISHED"}
 assert tool.import_portable() == {"FINISHED"}
 assert shelf_store.user_shelf("AAA")["buttons"][0]["label"] == "Existing button"
-assert sum(b.get("type") != "separator" for b in shelf_store.user_shelf("AAA（导入1）")["buttons"]) == 54
+assert sum(b.get("type") != "separator" for b in shelf_store.user_shelf("AAA（导入1）")["buttons"]) == 55
 assert bpy.ops.wm.save_userpref() == {"FINISHED"}
-print("PASS clean import, idempotence, same-name shelf preservation, 54 workflow bindings and font", flush=True)
+print("PASS clean import, idempotence, same-name shelf preservation, 55 workflow bindings and font", flush=True)
 
 
 def mesh(name, points, edges=(), faces=()):
@@ -98,6 +106,91 @@ def mesh(name, points, edges=(), faces=()):
     obj = bpy.data.objects.new(name, data)
     ctx.collection.objects.link(obj)
     return obj
+
+
+def empty_object(name, parent=None):
+    obj = bpy.data.objects.new(name, None)
+    ctx.collection.objects.link(obj)
+    obj.parent = parent
+    return obj
+
+
+group1 = empty_object("AAA_TestGroup")
+group2 = empty_object("AAA_TestOther")
+first = empty_object("AAA_ChildA", group1)
+second = empty_object("AAA_ChildB", group1)
+third = empty_object("AAA_ChildC", group2)
+nested = empty_object("AAA_Grandchild", first)
+conflicting = empty_object("AAA_TestGroup_07")
+assert geometry.select_objects(ctx, [group1, group2]) == 2
+assert tool.batch_rename(mode="GROUP", start=7, digits=2) == {"FINISHED"}
+assert (first.name, second.name, third.name) == ("AAA_TestGroup_07_1", "AAA_TestGroup_08", "AAA_TestOther_07")
+assert nested.name == "AAA_Grandchild" and conflicting.name == "AAA_TestGroup_07"
+assert (first.parent, second.parent, third.parent) == (group1, group1, group2)
+
+assert geometry.select_objects(ctx, [first, second]) == 2
+assert tool.batch_rename(mode="SEGMENTS", prefix="SM", stem="Crate", suffix="LOD0", start=3) == {"FINISHED"}
+assert (first.name, second.name) == ("SM_Crate_03_LOD0", "SM_Crate_04_LOD0")
+assert tool.batch_rename(mode="REPLACE", find="crate", replacement="Box", match_case=True) == {"CANCELLED"}
+assert tool.batch_rename(mode="REPLACE", find="crate", replacement="Box", match_case=False) == {"FINISHED"}
+assert (first.name, second.name) == ("SM_Box_03_LOD0", "SM_Box_04_LOD0")
+assert geometry.select_objects(ctx, [first]) == 1
+assert tool.batch_rename(mode="REPLACE", find=first.name, replacement="") == {"CANCELLED"}
+assert first.name == "SM_Box_03_LOD0"
+
+chain1 = empty_object("AAA_Chain")
+chain2 = empty_object("AAA_Chain_next")
+assert geometry.select_objects(ctx, [chain1, chain2]) == 2
+assert tool.batch_rename(mode="SEGMENTS", suffix="next", numbering=False) == {"FINISHED"}
+assert (chain1.name, chain2.name) == ("AAA_Chain_next", "AAA_Chain_next_next")
+assert tool.batch_rename(mode="SEGMENTS", stem="树" * 255, numbering=False) == {"FINISHED"}
+assert chain1.name == "树" * 85 and chain2.name == "树" * 84 + "_1"
+assert not any(obj.name.startswith(".AAA_Rename_") for obj in bpy.data.objects)
+assert tool.batch_rename(mode="REPLACE", find="树", replacement=r"\1") == {"FINISHED"}
+assert chain1.name == r"\1" * 85
+print("PASS group, segmented and literal search-and-replace renames, numbering, collisions and long names", flush=True)
+
+
+scene_root = ctx.scene.collection
+outer = bpy.data.collections.new("AAA Empty Parent")
+inner = bpy.data.collections.new("AAA Empty Child")
+scene_root.children.link(outer)
+outer.children.link(inner)
+empty = bpy.data.objects.new("group8675", None)
+inner.objects.link(empty)
+locator = bpy.data.objects.new("Reference Locator", None)
+scene_root.objects.link(locator)
+target = bpy.data.objects.new("group8676", None)
+scene_root.objects.link(target)
+target_ref = locator.constraints.new("COPY_LOCATION")
+target_ref.target = target
+other_scene = bpy.data.scenes.new("Cleanup Secondary Scene")
+shared = bpy.data.collections.new("Shared Empty Group")
+scene_root.children.link(shared)
+other_scene.collection.children.link(shared)
+instanced = bpy.data.collections.new("Instanced Empty Group")
+scene_root.children.link(instanced)
+instance = bpy.data.objects.new("Collection Instance", None)
+scene_root.objects.link(instance)
+instance.instance_type = "COLLECTION"
+instance.instance_collection = instanced
+unused = bpy.data.materials.new("Unused Cleanup Material")
+protected = bpy.data.materials.new("Protected Cleanup Material")
+protected.use_fake_user = True
+used = bpy.data.materials.new("Used Cleanup Material")
+sample = mesh("Cleanup Sample", [(0, 0, 0)])
+sample.data.materials.append(used)
+assert tool.optimize_scene(remove_groups=True, remove_materials=False) == {"FINISHED"}
+assert bpy.data.objects.get("group8675") is None
+assert bpy.data.collections.get("AAA Empty Parent") is None
+assert bpy.data.collections.get("AAA Empty Child") is None
+assert {locator, target, instance} <= set(ctx.scene.objects)
+assert {shared, instanced} <= set(scene_root.children)
+assert bpy.data.materials.get(unused.name) == unused
+assert tool.optimize_scene(remove_groups=False, remove_materials=True) == {"FINISHED"}
+assert bpy.data.materials.get("Unused Cleanup Material") is None
+assert {protected, used} <= set(bpy.data.materials)
+print("PASS cleanup removes empty groups and unused materials while preserving shared and referenced data", flush=True)
 
 
 def linked_copy(obj, name):

@@ -14,7 +14,7 @@
 
 独立的树 JSON 导出扩展也在同一发布页。安装后，从「文件 → 导出 → 树摆放 JSON」使用。
 
-[下载两个独立安装包](https://github.com/a183508996-coder/aaa-shelf-tools/releases/tag/v1.5.3)
+[下载两个独立安装包](https://github.com/a183508996-coder/aaa-shelf-tools/releases/tag/v1.5.5)
 
 
 ## 使用
@@ -28,6 +28,8 @@
 | **UV集** | GZHJ 入口只打开 UV 集管理。在对象模式选择网格，输入目标名称，默认是 `map1`。点击处理后会保留第一套 UV 的坐标，重命名并删除该网格的其余 UV 集。 |
 | **去重** | 根据世界坐标、连边和面拓扑找重复网格。先用预览检查，再按需删除；库对象和仍带子物体的对象会跳过。 |
 | **网格修** | 在容差范围内查找重合面，可以预览、删除重合面或统一法线。 |
+| **改名** | 在物体模式选父级组或物体。按组模式为每个组的直接子物体单独编号，分段模式组合前缀、主体、编号和后缀，查找替换模式修改所选名称中的指定文字。预览包含重名时自动添加的后缀。点 **应用改名** 提交。 |
+| **优化** | 可分别勾选清理当前场景的空集合和 Maya 默认命名的空组，以及当前文件中零引用的材质。确认前显示数量。 |
 
 按钮的完整名称和说明可以悬停查看。批量引用使用 `.blend` 库引用。
 
@@ -54,7 +56,7 @@ blender --command extension build --source-dir aaa_shelf_tools --output-dir dist
 本地回归测试会在临时 Blender 配置中离线安装三个扩展，验证导入、重启、变圆、共享网格、去重和导出。
 
 ```sh
-python tests/test_install.py --blender /path/to/blender --maya-kit /path/to/maya-workflow-kit-0.34.0.zip --looptools /path/to/looptools-4.7.7.zip --extension-zip dist/aaa_shelf_tools-1.5.3.zip
+python tests/test_install.py --blender /path/to/blender --maya-kit /path/to/maya-workflow-kit-0.34.0.zip --looptools /path/to/looptools-4.7.7.zip --extension-zip dist/aaa_shelf_tools-1.5.5.zip
 ```
 
 独立扩展复用同一个导出模块。构建时，将 `aaa_shelf_tools/tree_json.py` 复制为临时目录中的 `__init__.py`，再将 `standalone/tree_json/blender_manifest.toml` 和 `LICENSE` 复制到同一目录，运行 `blender --command extension build --source-dir <临时目录>`。

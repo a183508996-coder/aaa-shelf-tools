@@ -13,7 +13,13 @@ from .maya_integration import restore_rows
 
 
 # Exact earlier AAA layouts and the user-supplied arrangement before regrouping.
-LEGACY_LAYOUTS = ('7d6c39c337adc506de4ca081c22241a1058e60b1842b982f88db9f154c76b1fb', '834db2a61a9f8a3a70bb4dd4daa80583130c64347005443c9337bc29ea9cfce4', '822c3e20a7065759f7f3ffed75a5e5fff314d7f8e0b2c55d252b881f1dc5c326')
+LEGACY_LAYOUTS = {
+    "7d6c39c337adc506de4ca081c22241a1058e60b1842b982f88db9f154c76b1fb",
+    "834db2a61a9f8a3a70bb4dd4daa80583130c64347005443c9337bc29ea9cfce4",
+    "822c3e20a7065759f7f3ffed75a5e5fff314d7f8e0b2c55d252b881f1dc5c326",
+    "d1be31f00bda10efffb548bbebc4d52fa5902164fbb909b954eff11a71d62b78",
+    "4cd65f5814f2a1b9883f558b53db762299bed23bf6104de390adf6501c1e9e75",
+}
 
 
 def repair_separator(button):

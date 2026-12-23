@@ -586,12 +586,29 @@
       "space_type": "VIEW_3D"
     },
     {
-      "label": "Optimize Scene",
+      "type": "action",
+      "label": "优化场景",
       "icon": "icons/aaa-41.png",
       "aaa_maya_slot": 41,
       "aaa_caption": "优化",
-      "menu": "File/Optimize Scene Size",
-      "space_type": "VIEW_3D"
+      "tooltip": "清理空组和未使用的材质",
+      "action": {
+        "type": "operator",
+        "id": "aaa_shelf.optimize_scene",
+        "space_type": "VIEW_3D"
+      }
+    },
+    {
+      "type": "action",
+      "label": "批量改名",
+      "icon": "icons/aaa-47.png",
+      "aaa_caption": "改名",
+      "tooltip": "按组改名、分段改名和查找替换，先预览再应用",
+      "action": {
+        "type": "operator",
+        "id": "aaa_shelf.batch_rename",
+        "space_type": "VIEW_3D"
+      }
     },
     {
       "type": "action",

@@ -37,7 +37,7 @@ assert bpy.ops.wm.save_userpref() == {'FINISHED'}"""
             Path(__file__).with_name("smoke.py"))
         reload_check = """from bl_ext.user_default.allset.ui import shelf_store
 assert shelf_store.current() == 'USER:AAA（导入1）'
-assert sum(b.get('type') != 'separator' for b in shelf_store.user_shelf('AAA（导入1）')['buttons']) == 54
+assert sum(b.get('type') != 'separator' for b in shelf_store.user_shelf('AAA（导入1）')['buttons']) == 55
 assert shelf_store.user_shelf('AAA')['buttons'][0]['label'] == 'Existing button'
 print('PASS reload preserves the imported shelf and the pre-existing AAA')"""
         run(args.blender, env, "--background", "--python-exit-code", 2, "--python-expr", reload_check)
