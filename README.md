@@ -14,14 +14,14 @@
 
 独立的树 JSON 导出扩展也在同一发布页。安装后，从「文件 → 导出 → 树摆放 JSON」使用。
 
-[下载两个独立安装包](https://github.com/a183508996-coder/aaa-shelf-tools/releases/tag/v1.5.1)
+[下载两个独立安装包](https://github.com/a183508996-coder/aaa-shelf-tools/releases/tag/v1.5.2)
 
 
 ## 使用
 
 | Shelf 标签 | 操作 |
 | --- | --- |
-| **边线** | 一键开关。在物体模式默认显示所有可见网格，硬边用实线，软边用虚线。可在原生 3D 视图的 `N → AAA → 软硬边线型` 中改为只显示选中网格。视图叠加层需开启，关闭普通线框可避免实线重叠。 |
+| **边线** | 默认关闭。点击开启后，在物体模式显示所有可见网格，硬边用实线，软边用虚线。可在原生 3D 视图的 `N → AAA → 软硬边线型` 中改为只显示选中网格。视图叠加层需开启，关闭普通线框可避免实线重叠。 |
 | **变圆** | 在网格编辑模式选择一个边环或一组相连顶点，打开面板后点 **对齐**。闭合边环对齐为圆，开放边链保留首尾并对齐为圆弧，选中的面只处理边界。展开 **选项** 可以指定直径或弧角。 |
 | **材质** | 打开 3D 视图的 **N → AAA → 简易材质管理器**，可边选模型边使用面板。从列表选一个材质，再点 **赋予材质** 或 **查看材质**。勾选多个材质后可批量选择使用它们的对象。在编辑模式只赋予选中的面。对象模式会先隔离被未选中对象共享的网格数据。编辑模式下，网格仍被未选中对象共享时会跳过。 |
 | **批导出** | 在对象模式选择模型或模型组，选目录及 FBX／OBJ，再选 **单独导出** 或 **合并导出**。启用预览图时只选一个模型组，并在视口里对准它。默认保留已有同名导出文件及其配套文件。 |
@@ -54,7 +54,7 @@ blender --command extension build --source-dir aaa_shelf_tools --output-dir dist
 本地回归测试会在临时 Blender 配置中离线安装三个扩展，验证导入、重启、变圆、共享网格、去重和导出。
 
 ```sh
-python tests/test_install.py --blender /path/to/blender --maya-kit /path/to/maya-workflow-kit-0.34.0.zip --looptools /path/to/looptools-4.7.7.zip --extension-zip dist/aaa_shelf_tools-1.5.1.zip
+python tests/test_install.py --blender /path/to/blender --maya-kit /path/to/maya-workflow-kit-0.34.0.zip --looptools /path/to/looptools-4.7.7.zip --extension-zip dist/aaa_shelf_tools-1.5.2.zip
 ```
 
 独立扩展复用同一个导出模块。构建时，将 `aaa_shelf_tools/tree_json.py` 复制为临时目录中的 `__init__.py`，再将 `standalone/tree_json/blender_manifest.toml` 和 `LICENSE` 复制到同一目录，运行 `blender --command extension build --source-dir <临时目录>`。

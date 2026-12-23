@@ -224,7 +224,7 @@ def redraw(self, context):
 
 
 class AAA_PG_edge_lines(bpy.types.PropertyGroup):
-    enabled: BoolProperty(name="软硬边线型", default=True, update=redraw)
+    enabled: BoolProperty(name="软硬边线型", default=False, update=redraw)
     show_all: BoolProperty(name="显示所有可见网格", default=True, update=redraw)
 
 

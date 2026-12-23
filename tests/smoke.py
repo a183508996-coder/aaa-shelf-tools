@@ -222,8 +222,7 @@ assert set(ctx.selected_objects) == {a, c, other}
 print("PASS OBJ group hierarchy, MTL overwrite protection, reserved filename, FBX and selection restoration", flush=True)
 
 opts = ctx.window_manager.aaa_edge_lines
-assert opts.enabled and opts.show_all
-assert bpy.ops.aaa_edge_lines.toggle() == {"FINISHED"} and not opts.enabled
+assert not opts.enabled and opts.show_all
 assert bpy.ops.aaa_edge_lines.toggle() == {"FINISHED"} and opts.enabled
 assert bpy.ops.mesh.primitive_cylinder_add(vertices=20, end_fill_type="TRIFAN") == {"FINISHED"}
 cyl = ctx.object
@@ -239,4 +238,5 @@ flags = edge_lines.edge_flags(cyl.data)
 assert len(flags) == 100 and int(flags.sum()) == 40
 ctx.window.scene = bpy.data.scenes.new("Second scene")
 assert ctx.window_manager.aaa_edge_lines.enabled and ctx.window_manager.aaa_edge_lines.show_all
+assert bpy.ops.aaa_edge_lines.toggle() == {"FINISHED"} and not opts.enabled
 print("PASS edge-line defaults, toggle, switch of scene, 40 hard and 60 soft cylinder edges", flush=True)
