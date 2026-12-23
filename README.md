@@ -1,22 +1,21 @@
 # AAA Shelf Tools for Blender
 
-在 Maya Workflow Kit 的顶部 Shelf 使用 AAA 的 55 个工具，保留短中文标签和原来的按钮顺序。包含变圆、材质管理、批量导出、UV 集整理，以及一组已映射到 Blender 和 Maya Workflow Kit 的建模工具。
+在 Maya Workflow Kit 的顶部 Shelf 使用 AAA 按建模流程排列的工具。保留短中文标签，文件交换、检查、UV、拓扑编辑、曲线与变形、材质、收尾分别用分隔线区分。包含变圆、材质管理、批量导出、UV 集整理，以及一组已映射到 Blender 和 Maya Workflow Kit 的建模工具。
 
 ## 安装
 
 [在另一台电脑安装 AAA · 中文详细指南](docs/installation-zh-CN.md)
 
-适用 **Blender 5.2 LTS 和 5.3**。安装包已在 Windows 上使用 Blender 5.2.2 和 5.3.0 验证。代码、资源路径和内置字体不依赖 Windows 本机字体，macOS 和 Linux 尚未实机验证。
+适用 **Blender 5.2 LTS 和 5.3**。本次安装包已在 Windows 的 Blender 5.2.2 验证。代码、资源路径和内置字体不依赖 Windows 本机字体，macOS 和 Linux 尚未实机验证。
 
-1. 下载并解压 [最新发布页](https://github.com/a183508996-coder/aaa-shelf-tools/releases/latest)中的 `AAA-Shelf-Portable.zip`。里面用来安装的三个 ZIP 保持压缩。
-2. 在 Blender 打开「编辑 → 偏好设置 → 获取扩展」，从右上角菜单选「从磁盘安装」。
-3. 依次安装并启用 `maya-workflow-kit-0.30.0.zip`、`looptools-4.7.7.zip` 和 `aaa_shelf_tools-1.4.1.zip`。
-4. 在「偏好设置 → 插件」搜索并展开 **AAA Shelf Tools**，点 **导入 AAA 工具架**。回到 Blender 主窗口，点击右上角的 **Maya**，再点顶部的 **AAA**。
-5. 如果禁用了自动保存偏好设置，可以手动选择「保存偏好设置」。
+1. 在 Blender 中安装并启用 Maya Workflow Kit 0.34.0 和 LoopTools 4.7.7。
+2. 从发布页下载 AAA Shelf Tools 的 ZIP。在 Blender 中选择「编辑 → 偏好设置 → 获取扩展 → 从磁盘安装」。
+3. 启用 AAA Shelf Tools 后，点击插件设置中的「导入 AAA 工具架」，切换到 Maya 模式并打开 AAA 标签。
 
-已经安装兼容版本的 Maya Workflow Kit 和 LoopTools 时，也可以从发布页只下载 AAA 扩展 ZIP。若目标电脑还启用了旧的本地版 AAA Shelf Tools，请先停用旧版，再启用新版。目标电脑已有不同内容的 AAA 时，导入器会创建 **AAA（导入1）** 一类的新标签。重复导入同一套内容会继续使用已导入的标签。
+独立的树 JSON 导出扩展也在同一发布页。安装后，从「文件 → 导出 → 树摆放 JSON」使用。
 
-[Blender 扩展安装说明](https://docs.blender.org/manual/en/5.2/editors/preferences/extensions.html)
+[下载两个独立安装包](https://github.com/a183508996-coder/aaa-shelf-tools/releases/tag/v1.5.1)
+
 
 ## 使用
 
@@ -40,6 +39,10 @@
 
 已在 Windows 的 RizomUV Virtual Spaces 2025.0 验证发送、排列、保存和取回。Ctrl+1 在 Maya 键位下切换独立显示，并优先于雕刻模式的同键笔刷预设。
 
+## 导出树 JSON
+
+点击文件交换组的「JSON」，选择米或厘米。选中的树优先导出，未选中对象时按 ZYTree 名称或集合查找树。使用世界变换，位置转换为 Y 轴朝上，旋转按 XYZW 写入，缩放按 100 表示原尺寸。位置单位不会改变旋转和缩放。
+
 ## 从源码构建和测试
 
 在仓库根目录构建 Blender 扩展，构建后的 ZIP 位于 `dist`。
@@ -51,11 +54,13 @@ blender --command extension build --source-dir aaa_shelf_tools --output-dir dist
 本地回归测试会在临时 Blender 配置中离线安装三个扩展，验证导入、重启、变圆、共享网格、去重和导出。
 
 ```sh
-python tests/test_install.py --blender /path/to/blender --maya-kit /path/to/maya-workflow-kit-0.30.0.zip --looptools /path/to/looptools-4.7.7.zip --extension-zip dist/aaa_shelf_tools-1.4.1.zip
+python tests/test_install.py --blender /path/to/blender --maya-kit /path/to/maya-workflow-kit-0.34.0.zip --looptools /path/to/looptools-4.7.7.zip --extension-zip dist/aaa_shelf_tools-1.5.1.zip
 ```
+
+独立扩展复用同一个导出模块。构建时，将 `aaa_shelf_tools/tree_json.py` 复制为临时目录中的 `__init__.py`，再将 `standalone/tree_json/blender_manifest.toml` 和 `LICENSE` 复制到同一目录，运行 `blender --command extension build --source-dir <临时目录>`。
 
 ## 依赖和许可
 
-- Maya Workflow Kit 0.30.0。[发布页](https://github.com/5hyuns/maya-workflow-kit-for-blender/releases/tag/v0.30.0)
+- Maya Workflow Kit 0.34.0。[发布页](https://github.com/5hyuns/maya-workflow-kit-for-blender/releases/tag/v0.34.0)
 - LoopTools 4.7.7。[Blender 扩展页](https://extensions.blender.org/add-ons/looptools/)
 - AAA Shelf Tools 与配套 Blender 图标采用 GPL-3.0-or-later。中文字体源自 Noto Sans SC，按 SIL Open Font License 1.1 分发。[GPL 许可](LICENSE) · [资源说明](aaa_shelf_tools/ASSET-NOTICES.txt) · [字体许可](aaa_shelf_tools/fonts/OFL.txt)

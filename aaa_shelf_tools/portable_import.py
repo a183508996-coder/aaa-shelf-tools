@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 from importlib import import_module
+import hashlib
 import json
 from pathlib import Path
 
@@ -11,13 +12,30 @@ from bpy.props import StringProperty
 from .maya_integration import restore_rows
 
 
+# Exact earlier AAA layouts and the user-supplied arrangement before regrouping.
+LEGACY_LAYOUTS = ('7d6c39c337adc506de4ca081c22241a1058e60b1842b982f88db9f154c76b1fb', '834db2a61a9f8a3a70bb4dd4daa80583130c64347005443c9337bc29ea9cfce4', '822c3e20a7065759f7f3ffed75a5e5fff314d7f8e0b2c55d252b881f1dc5c326')
+
+
 def comparable(entry):
-    buttons = [{**button, "icon": Path(button.get("icon", "")).name} for button in entry["buttons"]]
-    for button in buttons:
+    buttons = []
+    for item in entry["buttons"]:
+        button = dict(item)
+        if button.get("type") == "separator":
+            button.setdefault("label", "Separator")
+            button.setdefault("icon", "NONE")
+            button.setdefault("action", {"type": "separator"})
+        if "icon" in button:
+            button["icon"] = Path(button["icon"]).name
         if (button.get("aaa_maya_slot") == 52
                 and button.get("tooltip") == "Blender UV 编辑器与 RizomUV 手动 OBJ 交换"):
             button["tooltip"] = "发送网格到 RizomUV，保存后将 UV 取回原模型"
+        buttons.append(button)
     return buttons
+
+
+def layout_fingerprint(buttons):
+    normalized = json.dumps(buttons, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
 
 
 def available_maya_addon(context):
@@ -27,7 +45,7 @@ def available_maya_addon(context):
 def import_shelf(context):
     maya = available_maya_addon(context)
     if not maya:
-        raise ValueError("请先启用 Maya Workflow Kit 0.30.0")
+        raise ValueError("请先启用 Maya Workflow Kit")
     try:
         bpy.ops.mesh.looptools_circle.get_rna_type()
     except (AttributeError, KeyError, RuntimeError) as error:
@@ -36,28 +54,34 @@ def import_shelf(context):
     package_dir = Path(__file__).parent
     source = json.loads((package_dir / "shelf.json").read_text(encoding="utf-8"))
     entry = deepcopy(source)
-    expected = len(entry["buttons"])
+    expected = sum(item.get("type") != "separator" for item in entry["buttons"])
     for item in entry["buttons"]:
-        icon = (package_dir / item["icon"]).resolve()
+        icon_ref = item.get("icon", "")
+        if not icon_ref or "/" not in icon_ref:
+            continue  # A separator or a native Blender icon identifier.
+        icon = (package_dir / icon_ref).resolve()
         if not icon.is_relative_to(package_dir.resolve()) or not icon.is_file():
             raise ValueError(f"缺少图标 · {icon.name}")
         item["icon"] = str(icon)
     data = shelf_store.user_data()
     shelves = data["shelves"]
     full = comparable(entry)
-    previous = [button for button in full if button["action"]["id"] != "aaa_edge_lines.toggle"]
     existing = next((item for item in shelves if (item["name"] == source["name"] or
                      item.get("aaa_portable_id") == "aaa-shelf-54")
-                     and comparable(item) in (full, previous)), None)
-    if existing is not None:
-        name = existing["name"]
-        if len(existing['buttons']) == len(previous):
-            existing['buttons'].append(entry['buttons'][-1])
-        for installed, bundled in zip(existing['buttons'], entry['buttons'], strict=True):
-            installed["icon"] = bundled["icon"]
-            if installed.get("aaa_maya_slot") == 52:
-                installed["tooltip"] = bundled["tooltip"]
-        shelf_store.save_user()
+                     and comparable(item) == full), None)
+    legacy = None if existing else next((item for item in shelves
+                     if (item["name"] == source["name"] or item.get("aaa_portable_id") == "aaa-shelf-54")
+                     and layout_fingerprint(comparable(item)) in LEGACY_LAYOUTS), None)
+    output = Path(shelf_store.store_path())
+    target = existing or legacy
+    if target is not None:
+        name = target["name"]
+        if legacy:
+            backup = output.with_name("shelves-before-workflow-layout.json")
+            if output.is_file() and not backup.exists():
+                backup.write_bytes(output.read_bytes())
+        updated = {**target, "buttons": entry["buttons"]}
+        merged = {**data, "shelves": [updated if item is target else item for item in shelves]}
     else:
         taken = {item["name"] for item in shelves}
         name = source["name"]
@@ -66,15 +90,14 @@ def import_shelf(context):
             name = f"{source['name']}（导入{suffix}）"
             suffix += 1
         entry.update(name=name, aaa_portable_id="aaa-shelf-54")
-        output = Path(shelf_store.store_path())
         backup = output.with_name("shelves-before-aaa-import.json")
         if output.is_file() and not backup.exists():
             backup.write_bytes(output.read_bytes())
-        staged = output.with_suffix(".aaa-import-tmp")
         merged = {**data, "shelves": [*shelves, entry]}
-        staged.write_text(json.dumps(merged, ensure_ascii=False, indent=2), encoding="utf-8")
-        staged.replace(output)
-        shelf_store.reload_user()
+    staged = output.with_suffix(".aaa-import-tmp")
+    staged.write_text(json.dumps(merged, ensure_ascii=False, indent=2), encoding="utf-8")
+    staged.replace(output)
+    shelf_store.reload_user()
 
     shelf_store.set_current(context, "USER:" + name)
     context.preferences.is_dirty = True
@@ -89,7 +112,7 @@ def import_shelf(context):
 class AAA_OT_import_portable_shelf(bpy.types.Operator):
     bl_idname = "aaa_shelf.import_portable"
     bl_label = "导入 AAA 工具架"
-    bl_description = "安装 55 个 AAA 按钮、图标和中文标签，保留已有工具架"
+    bl_description = "导入按建模流程排列的 AAA 工具架，保留自定义工具架"
 
     def execute(self, context):
         try:

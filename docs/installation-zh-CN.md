@@ -1,19 +1,12 @@
 # 在另一台电脑安装 AAA Shelf Tools
 
-本指南以 Windows 上的 **Blender 5.2 LTS / 5.3** 和 **AAA Shelf Tools 1.4.1** 为例。AAA 的安装和基本功能已在 Blender 5.2.2 与 5.3.0 上验证。macOS 和 Linux 可以按相同的扩展安装流程操作，目前尚未实机验证。
+本指南以 Windows 上的 **Blender 5.2 LTS / 5.3** 和 **AAA Shelf Tools 1.5.1** 为例。本版的安装和基本功能已在 Blender 5.2.2 上验证。macOS 和 Linux 可以按相同的扩展安装流程操作，目前尚未实机验证。
 
 ## 一、下载和解压
 
-1. 下载 [AAA Shelf Tools 完整安装包（AAA-Shelf-Portable.zip）](https://github.com/a183508996-coder/aaa-shelf-tools/releases/download/v1.4.1/AAA-Shelf-Portable.zip)，可以通过 U 盘或网盘传到目标电脑。
-2. 解压最外层文件。里面有三个用于安装的 ZIP，**这三个文件都保持压缩**。如果你拿到的是 Blender 插件迁移包，解压后在 `01-AAA` 里找同样的文件。
+1. 打开 [v1.5.1 发布页](https://github.com/a183508996-coder/aaa-shelf-tools/releases/tag/v1.5.1)，下载 `aaa_shelf_tools-1.5.1.zip`。
+2. 从各自的发布页获取 [Maya Workflow Kit 0.34.0](https://github.com/5hyuns/maya-workflow-kit-for-blender/releases/tag/v0.34.0) 和 [LoopTools](https://extensions.blender.org/add-ons/looptools/)。三个插件安装文件均保持 ZIP 格式。
 
-| 顺序 | 文件位置 | 用途 |
-| --- | --- | --- |
-| 1 | `01-dependencies/maya-workflow-kit-0.30.0.zip` | 提供 Maya 界面、顶部 Shelf 和操作方式 |
-| 2 | `01-dependencies/looptools-4.7.7.zip` | 为「变圆」等操作提供网格工具 |
-| 3 | `02-extension/aaa_shelf_tools-1.4.1.zip` | 提供 AAA 的 55 个按钮、中文标签、图标和自定义功能 |
-
-三个安装文件齐全时，可以离线安装。AAA 本身可以独立于 Autodesk Maya 和 Blender MCP 使用。
 
 ## 二、在 Blender 里安装三个扩展
 
@@ -36,8 +29,8 @@
 
 ### 目标电脑已装 AAA
 
-- 已有兼容的 Maya Workflow Kit 和 LoopTools 时，可以只下载并安装 [AAA Shelf Tools 1.4.1 扩展 ZIP](https://github.com/a183508996-coder/aaa-shelf-tools/releases/download/v1.4.1/aaa_shelf_tools-1.4.1.zip)。如果曾手动安装本地旧版，先在插件列表停用旧版，再启用新版。
-- 升级后再点一次 **导入 AAA 工具架**。未自定义的旧版 AAA 工具架会补上「边线」；已有不同内容的同名工具架会保留，新版会导入到另一个标签。
+- 已有兼容的 Maya Workflow Kit 和 LoopTools 时，可以只下载并安装 [AAA Shelf Tools 1.5.1 扩展 ZIP](https://github.com/a183508996-coder/aaa-shelf-tools/releases/download/v1.5.1/aaa_shelf_tools-1.5.1.zip)。如果曾手动安装本地旧版，先在插件列表停用旧版，再启用新版。
+- 升级后再点一次 **导入 AAA 工具架**。识别到旧版默认布局时会应用新的制作流程顺序；已有不同内容的同名工具架会保留，新版会导入到另一个标签。
 
 ### 想保留旧电脑改过的按钮、顺序和自定义工具架
 

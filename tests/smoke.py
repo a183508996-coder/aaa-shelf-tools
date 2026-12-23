@@ -25,18 +25,37 @@ assert tool.import_portable() == {"FINISHED"}
 assert tool.import_portable() == {"FINISHED"}
 assert len(shelf_store.user_data()["shelves"]) == 2
 entry = shelf_store.user_shelf("AAA")
-assert len(entry["buttons"]) == 55
+assert sum(b.get("type") != "separator" for b in entry["buttons"]) == 54
+assert [b.get("menu") for b in entry["buttons"][1:3]] == ["File/Import...", "File/Export Selection..."]
 assert shelf_store.current(ctx) == "USER:AAA"
 switch.set_mode(True, layout=False)
 for item in entry["buttons"]:
-    assert Path(item["icon"]).is_file() and Path(item["icon"]).is_relative_to(profile)
-    assert item["aaa_caption"]
-    action = item["action"]
-    if action["type"] == "maya_menu":
-        assert action["id"] in menu_map.MAP, action
+    if item.get("type") == "separator":
+        assert item["label"] == "Separator" and item["icon"] == "NONE"
+        continue
+    if item["icon"] != "SCRIPT":
+        assert Path(item["icon"]).is_file() and Path(item["icon"]).is_relative_to(profile)
+    assert item.get("aaa_caption") or item.get("menu")
+    if item.get("menu"):
+        assert item["menu"] in menu_map.MAP, item["menu"]
     else:
+        action = item["action"]
         module, name = action["id"].split(".")
         assert getattr(getattr(bpy.ops, module), name).get_rna_type(), action
+from bl_ext.user_default.allset.ui import shelf
+_, planned = shelf.icon_buttons(ctx, "USER:AAA")
+assert len(planned) == len(entry["buttons"])
+for item in entry["buttons"]:
+    if item.get("type") == "separator":
+        for key in ("label", "icon", "action"):
+            item.pop(key)
+shelf_store.save_user()
+assert tool.import_portable() == {"FINISHED"}
+assert len(shelf_store.user_data()["shelves"]) == 2
+entry = shelf_store.user_shelf("AAA")
+assert all(item["label"] == "Separator" for item in entry["buttons"] if item.get("type") == "separator")
+print("PASS Shelf draws separators and imports over an earlier malformed layout", flush=True)
+
 font = Path(portable_import.__file__).parent / "fonts" / "AAA-Shelf-CJK.ttf"
 assert font.is_file() and blf.load(str(font)) >= 0
 entry["buttons"] = [{"label": "Existing button", "icon": "SCRIPT", "script": ""}]
@@ -45,9 +64,9 @@ shelf_store.save_user()
 assert tool.import_portable() == {"FINISHED"}
 assert tool.import_portable() == {"FINISHED"}
 assert shelf_store.user_shelf("AAA")["buttons"][0]["label"] == "Existing button"
-assert len(shelf_store.user_shelf("AAA（导入1）")["buttons"]) == 55
+assert sum(b.get("type") != "separator" for b in shelf_store.user_shelf("AAA（导入1）")["buttons"]) == 54
 assert bpy.ops.wm.save_userpref() == {"FINISHED"}
-print("PASS clean import, idempotence, same-name shelf preservation, 55 bindings and font", flush=True)
+print("PASS clean import, idempotence, same-name shelf preservation, 54 workflow bindings and font", flush=True)
 
 
 def mesh(name, points, edges=(), faces=()):

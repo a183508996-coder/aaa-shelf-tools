@@ -1,0 +1,13 @@
+schema_version = "1.0.0"
+id = "aaa_tree_json"
+version = "1.0.0"
+name = "Tree Placement JSON Export"
+tagline = "Export tree placement transforms in meters or centimeters"
+maintainer = "AAA Shelf"
+type = "add-on"
+blender_version_min = "5.2.0"
+license = ["SPDX:GPL-3.0-or-later"]
+tags = ["Import-Export"]
+
+[permissions]
+files = "Write a tree placement JSON file at the chosen path"

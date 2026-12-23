@@ -5,7 +5,7 @@ import bmesh
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, IntProperty, StringProperty
 
-from . import file_tools, geometry as geo, shelf_panels, shelf_captions, portable_import, edge_lines, maya_integration, rizom_bridge
+from . import file_tools, geometry as geo, shelf_panels, shelf_captions, portable_import, edge_lines, maya_integration, rizom_bridge, tree_json
 
 
 TITLES = {
@@ -455,6 +455,7 @@ def register():
     shelf_panels.register()
     edge_lines.register()
     rizom_bridge.register()
+    tree_json.register()
     shelf_captions.register()
     for cls in classes:
         bpy.utils.register_class(cls)
@@ -463,6 +464,7 @@ def register():
 def unregister():
     edge_lines.unregister()
     rizom_bridge.unregister()
+    tree_json.unregister()
     shelf_captions.unregister()
     for cls in reversed(classes):
         bpy.utils.unregister_class(cls)
