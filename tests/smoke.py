@@ -1,6 +1,7 @@
 """Behavior and package regressions, executed by Blender in a test profile."""
 
 import json
+from math import pi
 import os
 from pathlib import Path
 from types import SimpleNamespace
@@ -34,6 +35,7 @@ preview_action = next(item for item in entry["buttons"]
                       if item.get("action", {}).get("id") == "aaa_shelf.batch_rename")
 preview_action.update(label="批量改名 · 界面预览", tooltip="预览按组改名、分段改名和查找替换")
 preview_action["action"]["id"] = "aaa_shelf.rename_preview"
+next(item for item in entry["buttons"] if item.get("aaa_caption") == "法线选")["tooltip"] = "按 X/Y/Z、正负朝向和阈值选择面"
 shelf_store.save_user()
 assert tool.import_portable() == {"FINISHED"}
 assert len(shelf_store.user_data()["shelves"]) == 2
@@ -318,6 +320,65 @@ assert tool.tool(tool="CLEANER", mode="DELETE", tolerance=.01) == {"FINISHED"}
 assert len(bmesh.from_edit_mesh(surface.data).faces) == 1
 bpy.ops.object.mode_set(mode="OBJECT")
 print("PASS LoopTools round trip, wire-topology check and face tolerance near a grid boundary", flush=True)
+
+
+def panel(name, x, y, angle=0):
+    obj = mesh(name, [])
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=2)
+    for vertex in bm.verts:
+        vertex.co.x *= 0.08
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.location = (x, y, 0)
+    obj.rotation_euler.z = angle
+    return obj
+
+
+def selected_panels(panels):
+    return [set(face.normal.x for face in bmesh.from_edit_mesh(obj.data).faces if face.select)
+            for obj in panels]
+
+
+def reference_faces(panels, anchors):
+    bpy.ops.mesh.select_all(action="DESELECT")
+    for index, sign in anchors:
+        obj = panels[index]
+        bm = bmesh.from_edit_mesh(obj.data)
+        next(face for face in bm.faces if face.normal.x == sign).select_set(True)
+        bmesh.update_edit_mesh(obj.data, loop_triangles=False, destructive=False)
+
+
+axis_panel = panel("Rotated normal axis", 0, 0, pi / 2)
+select(axis_panel)
+bpy.ops.object.mode_set(mode="EDIT")
+ctx.tool_settings.mesh_select_mode = (False, False, True)
+bpy.ops.mesh.select_all(action="SELECT")
+assert tool.tool(tool="NORMAL", axis="Y", direction="POS") == {"FINISHED"}
+assert selected_panels([axis_panel]) == [{1}]
+assert tool.tool(tool="NORMAL", axis="X", normal_space="LOCAL", direction="NEG") == {"FINISHED"}
+assert selected_panels([axis_panel]) == [{-1}]
+assert tool.tool(tool="NORMAL", axis="X", normal_space="LOCAL", direction="POS", extend=True) == {"FINISHED"}
+assert selected_panels([axis_panel]) == [{-1, 1}]
+bpy.ops.object.mode_set(mode="OBJECT")
+
+for description, layout, inner in (
+    ("parallel", [(-2, 0, 0), (2, 0, 0)], [1, -1]),
+    ("offset perpendicular", [(-2, 2, 0), (2, -2, pi / 2)], [1, 1]),
+    ("four-sided", [(-2, 0, 0), (2, 0, 0), (0, -2, pi / 2), (0, 2, pi / 2)], [1, -1, 1, -1]),
+):
+    panels = [panel(f"Normal {description} {i}", *position) for i, position in enumerate(layout)]
+    select(*panels)
+    bpy.ops.object.mode_set(mode="EDIT")
+    reference_faces(panels, [(0, inner[0])])
+    assert tool.tool(tool="NORMAL", normal_mode="RELATIVE") == {"CANCELLED"}
+    assert selected_panels(panels)[0] == {inner[0]}
+    for side, orientation in (("INNER", 1), ("OUTER", -1)):
+        reference_faces(panels, [(0, inner[0]), (1, inner[1])])
+        assert tool.tool(tool="NORMAL", normal_mode="RELATIVE", relative_side=side) == {"FINISHED"}
+        assert selected_panels(panels) == [{sign * orientation} for sign in inner], description
+    bpy.ops.object.mode_set(mode="OBJECT")
+print("PASS normal selection by world and local axes and inward/outward on parallel, offset and four-sided panels")
 
 out = profile / "files"
 out.mkdir()

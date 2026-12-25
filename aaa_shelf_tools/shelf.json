@@ -128,7 +128,7 @@
     {
       "type": "action",
       "label": "法线选择",
-      "tooltip": "按 X/Y/Z、正负朝向和阈值选择面",
+      "tooltip": "按坐标轴或按参考面的内外朝向筛选",
       "icon": "icons/aaa-49.png",
       "action": {
         "type": "operator",

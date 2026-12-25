@@ -1,4 +1,4 @@
-from math import radians
+from math import cos, radians
 from pathlib import Path
 
 import bmesh
@@ -160,9 +160,25 @@ class AAA_OT_tool(bpy.types.Operator):
     axes: EnumProperty(name="方向", items=[("X", "X", ""), ("Y", "Y", ""), ("Z", "Z", "")],
                        options={"ENUM_FLAG"}, default={"Z"})
     direction: EnumProperty(name="朝向", items=[("BOTH", "正负朝向", ""), ("POS", "正向", ""), ("NEG", "负向", "")])
+    normal_mode: EnumProperty(name="选择方式", items=[
+        ("AXIS", "轴向", "按选定坐标轴的方向选择面"),
+        ("RELATIVE", "参考面内外侧", "以选中参考面的平均中心判断朝内或朝外"),
+    ])
+    normal_space: EnumProperty(name="坐标系", items=[
+        ("WORLD", "世界", "使用场景的坐标轴"), ("LOCAL", "局部", "使用每个物体自身的坐标轴"),
+    ])
+    axis_angle: FloatProperty(name="最大夹角", default=radians(25), min=0,
+                              max=radians(89.9), subtype="ANGLE")
+    relative_angle: FloatProperty(name="最大夹角", default=radians(55), min=0,
+                                  max=radians(89.9), subtype="ANGLE")
+    relative_side: EnumProperty(name="朝向", items=[
+        ("INNER", "朝内", "法线朝向参考中心"), ("OUTER", "朝外", "法线背向参考中心"),
+    ])
+    main_only: BoolProperty(name="薄板仅选主面", default=True,
+                            description="薄板两侧的大面参与筛选，排除薄侧边")
     threshold: FloatProperty(name="法线阈值", default=0.9, min=0, max=1)
     height: FloatProperty(name="高度容差", default=0.05, min=0, precision=4, subtype="DISTANCE")
-    extend: BoolProperty(name="追加到当前选面", default=True)
+    extend: BoolProperty(name="保留当前选面", default=False)
     count: IntProperty(name="数量", default=10, min=1, max=1000)
     width: FloatProperty(name="楼梯宽度", default=1, min=0.0001, subtype="DISTANCE")
     alignment: EnumProperty(name="对齐", items=[("LEFT", "左", ""), ("CENTER", "居中", ""), ("RIGHT", "右", "")],
@@ -194,13 +210,15 @@ class AAA_OT_tool(bpy.types.Operator):
         if self.tool in DIALOGS:
             if self.tool == "UV_SETS" and not self.name:
                 self.name = "map1"
+            if self.tool == "NORMAL":
+                return context.window_manager.invoke_props_dialog(self, width=460, title=TITLES[self.tool],
+                                                                  confirm_text="选择面")
             return context.window_manager.invoke_props_dialog(self, width=460, title=TITLES[self.tool])
         return self.execute(context)
 
     def draw(self, context):
         layout = self.layout
         props = {
-            "NORMAL": ("axis", "direction", "threshold", "extend"),
             "TOP": ("axes", "threshold", "height"),
             "STAIRS": ("count", "width", "alignment", "keep_profile"),
             "PIPE": ("radius", "resolution", "caps"),
@@ -217,6 +235,13 @@ class AAA_OT_tool(bpy.types.Operator):
             'QUAD': ('quad_angle', 'quad_uv', 'quad_sharp', 'quad_material'),
             'REVERSE': ('reverse_mode',),
         }.get(self.tool, ())
+        if self.tool == "NORMAL":
+            layout.row().prop(self, "normal_mode", expand=True)
+            if self.normal_mode == "RELATIVE":
+                layout.label(text="在面选择模式选两个或更多参考面，范围为当前编辑的网格")
+                props = ("relative_side", "relative_angle", "main_only", "extend")
+            else:
+                props = ("normal_space", "axis", "direction", "axis_angle", "extend")
         if self.tool == "DUPLICATE":
             layout.label(text="世界坐标重叠、面拓扑一致，保留排序中的第一个")
         if self.tool == "REPLACE":
@@ -230,7 +255,7 @@ class AAA_OT_tool(bpy.types.Operator):
             if prop == 'material':
                 layout.prop_search(self, prop, bpy.data, 'materials')
             else:
-                layout.prop(self, prop, expand=prop in {'axis', 'axes', 'alignment'})
+                layout.prop(self, prop, expand=prop in {'axis', 'axes', 'alignment', 'relative_side', 'normal_space'})
 
     def execute(self, context):
         try:
@@ -241,7 +266,7 @@ class AAA_OT_tool(bpy.types.Operator):
         if isinstance(result, set):
             return result
         if result is not None:
-            self.report({"INFO"}, f"处理数量 · {result}")
+            self.report({"INFO"}, f"匹配 {result} 个面" if self.tool == "NORMAL" else f"处理数量 · {result}")
         return {"FINISHED"}
 
     def run(self, context):
@@ -266,7 +291,11 @@ class AAA_OT_tool(bpy.types.Operator):
             geo.geometry_network(context)
             return None
         if tool == "NORMAL":
-            return geo.select_faces(context, ["XYZ".index(self.axis)], self.direction, self.threshold, extend=self.extend)
+            if self.normal_mode == "RELATIVE":
+                return geo.select_relative_faces(context, self.relative_side, cos(self.relative_angle),
+                                                 self.extend, self.main_only)
+            return geo.select_faces(context, ["XYZ".index(self.axis)], self.direction, cos(self.axis_angle),
+                                    extend=self.extend, local=self.normal_space == "LOCAL")
         if tool == "TOP":
             return geo.select_faces(context, ["XYZ".index(axis) for axis in self.axes], "POS", self.threshold, self.height)
         if tool == "STAIRS":

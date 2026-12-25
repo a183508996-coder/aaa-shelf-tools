@@ -1,10 +1,10 @@
 # 在另一台电脑安装 AAA Shelf Tools
 
-本指南以 Windows 上的 **Blender 5.2 LTS / 5.3** 和 **AAA Shelf Tools 1.5.5** 为例。本版的安装和基本功能已在 Blender 5.2.2 上验证。macOS 和 Linux 可以按相同的扩展安装流程操作，目前尚未实机验证。
+本指南以 Windows 上的 **Blender 5.2 LTS / 5.3** 和 **AAA Shelf Tools 1.5.6** 为例。本版的安装和基本功能已在 Blender 5.2.2 上验证。macOS 和 Linux 可以按相同的扩展安装流程操作，目前尚未实机验证。
 
 ## 一、下载和解压
 
-1. 打开 [v1.5.5 发布页](https://github.com/a183508996-coder/aaa-shelf-tools/releases/tag/v1.5.5)，下载 `aaa_shelf_tools-1.5.5.zip`。
+1. 打开 [v1.5.6 发布页](https://github.com/a183508996-coder/aaa-shelf-tools/releases/tag/v1.5.6)，下载 `aaa_shelf_tools-1.5.6.zip`。
 2. 从各自的发布页获取 [Maya Workflow Kit 0.34.0](https://github.com/5hyuns/maya-workflow-kit-for-blender/releases/tag/v0.34.0) 和 [LoopTools](https://extensions.blender.org/add-ons/looptools/)。三个插件安装文件均保持 ZIP 格式。
 
 
@@ -25,11 +25,20 @@
 3. 在 Blender 的偏好设置中保存偏好设置，尤其是在关闭了自动保存偏好设置时。重启 Blender 后，可再次从右上角切到 Maya 界面查看工具架。
 4. 用空白场景做一次简单确认。点击「材质」会打开 3D 视图右侧的 AAA 常驻面板，点击「批导出」会弹出导出窗口。在物体模式保留视口叠加层，点击「边线」应能切换所有可见网格的软硬边显示。「变圆」可进入网格编辑模式，选择边环后打开面板并点「对齐」。
 
+### 用参考面选朝内或朝外的面
+
+1. 在物体模式选中要参与筛选的全部网格，一起进入编辑模式，再切到 **面选择**。
+2. 在两块分开的板件上各选一个大面作为参考。四面围合时，优先选相对的两块板，让参考面的平均中心落在围合区域内。
+3. 打开 **AAA → 法线选 → 参考面内外侧**。选 **朝内** 查找法线指向参考中心的面，或选 **朝外** 查找法线背向参考中心的面，再点 **选择面**。
+4. 想用同一组参考面切换到另一种朝向时，先重新选回原来的参考面，再打开工具切换。默认筛选结果会替换原选区。需要保留参考面时，可以勾选 **保留当前选面**。
+
+**最大夹角** 控制方向容差。薄板场景可保留默认的 **薄板仅选主面**，以过滤窄侧边。需要按固定方向选择时，切换到 **轴向**，再选世界或局部坐标、X／Y／Z 和正负朝向。
+
 ## 四、升级和迁移个性化设置
 
 ### 目标电脑已装 AAA
 
-- 已有兼容的 Maya Workflow Kit 和 LoopTools 时，可以只下载并安装 [AAA Shelf Tools 1.5.5 扩展 ZIP](https://github.com/a183508996-coder/aaa-shelf-tools/releases/download/v1.5.5/aaa_shelf_tools-1.5.5.zip)。如果曾手动安装本地旧版，先在插件列表停用旧版，再启用新版。
+- 已有兼容的 Maya Workflow Kit 和 LoopTools 时，可以只下载并安装 [AAA Shelf Tools 1.5.6 扩展 ZIP](https://github.com/a183508996-coder/aaa-shelf-tools/releases/download/v1.5.6/aaa_shelf_tools-1.5.6.zip)。如果曾手动安装本地旧版，先在插件列表停用旧版，再启用新版。
 - 升级后再点一次 **导入 AAA 工具架**。识别到旧版默认布局时会应用新的制作流程顺序；已有不同内容的同名工具架会保留，新版会导入到另一个标签。
 - 如果以前导入后，滚动工具架出现 `KeyError: 'label'`，用新版的 **导入 AAA 工具架** 修复本机设置里缺字段的旧分隔线。修复时会保留现有的按钮和顺序，并在本机工具架配置目录备份原设置。
 

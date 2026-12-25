@@ -5,6 +5,7 @@ import re
 
 import bmesh
 import bpy
+import numpy as np
 from mathutils import Vector
 
 
@@ -130,36 +131,106 @@ def duplicate_groups(objects, kind):
     return [group for group in groups.values() if len(group) > 1]
 
 
-def select_faces(context, axes, direction, threshold, height=None, extend=False):
-    objects = edit_meshes(context)
+def apply_face_matches(context, matches, extend):
     context.tool_settings.mesh_select_mode = (False, False, True)
     count = 0
-    for obj in objects:
-        bm = bmesh.from_edit_mesh(obj.data)
-        bm.normal_update()
-        normal_matrix = obj.matrix_world.to_3x3().inverted_safe().transposed()
-        faces = [face for face in bm.faces if not face.hide]
-        entries = [(face, (normal_matrix @ face.normal).normalized(),
-                    obj.matrix_world @ face.calc_center_median()) for face in faces]
+    for obj, bm, faces in matches:
         if not extend:
             for elem in (*bm.faces, *bm.edges, *bm.verts):
                 elem.select_set(False)
-        for axis in axes:
-            if height is None:
-                filtered = [face for face, normal, _ in entries
-                            if (abs(normal[axis]) if direction == "BOTH" else
-                                normal[axis] * (-1 if direction == "NEG" else 1)) >= threshold]
-            else:
-                tops = [(face, point[axis]) for face, normal, point in entries if normal[axis] >= threshold]
-                top = max((position for _, position in tops), default=float("-inf"))
-                filtered = [face for face, position in tops if position >= top - height]
-            for face in filtered:
-                if not face.select:
-                    count += 1
-                    face.select_set(True)
+            bm.select_history.clear()
+        for face in faces:
+            face.select_set(True)
+        count += len(faces)
         bm.select_flush_mode()
         bmesh.update_edit_mesh(obj.data, loop_triangles=False, destructive=False)
     return count
+
+
+def select_faces(context, axes, direction, threshold, height=None, extend=False, local=False):
+    matches = []
+    for obj in edit_meshes(context):
+        bm = bmesh.from_edit_mesh(obj.data)
+        bm.normal_update()
+        normal_matrix = obj.matrix_world.to_3x3().inverted_safe().transposed()
+        entries = [(face, face.normal if local else (normal_matrix @ face.normal).normalized(),
+                    obj.matrix_world @ face.calc_center_median()) for face in bm.faces if not face.hide]
+        selected = set()
+        for axis in axes:
+            if height is None:
+                selected.update(face for face, normal, _ in entries
+                            if (abs(normal[axis]) if direction == "BOTH" else
+                                  normal[axis] * (-1 if direction == "NEG" else 1)) >= threshold)
+            else:
+                tops = [(face, point[axis]) for face, normal, point in entries if normal[axis] >= threshold]
+                top = max((position for _, position in tops), default=float("-inf"))
+                selected.update(face for face, position in tops if position >= top - height)
+        matches.append((obj, bm, selected))
+    return apply_face_matches(context, matches, extend)
+
+
+def main_surface_faces(entries):
+    remaining = set(entries)
+    while remaining:
+        pending = [remaining.pop()]
+        island = []
+        while pending:
+            face = pending.pop()
+            island.append(face)
+            for edge in face.edges:
+                for adjacent in edge.link_faces:
+                    if adjacent in remaining:
+                        remaining.remove(adjacent)
+                        pending.append(adjacent)
+
+        normals = np.asarray([entries[face][0] for face in island])
+        weights = np.asarray([entries[face][2] for face in island])
+        values, vectors = np.linalg.eigh(normals.T @ (normals * weights[:, None]))
+        # A thin panel has a strong principal normal even if its sides are
+        # made of unequal or triangulated faces. Leave isotropic meshes alone.
+        if values[-1] > 2.5 * values[-2] and values[-1] > 0:
+            aligned = np.abs(normals @ vectors[:, -1]) >= 0.866
+            yield from (face for face, keep in zip(island, aligned) if keep)
+        else:
+            yield from island
+
+
+def select_relative_faces(context, side, threshold, extend, main_only):
+    if context.mode != "EDIT_MESH" or not context.tool_settings.mesh_select_mode[2]:
+        raise ValueError("请先进入面选择模式，选中至少两个参考面")
+    meshes = []
+    anchors = []
+    for obj in edit_meshes(context):
+        bm = bmesh.from_edit_mesh(obj.data)
+        bm.normal_update()
+        linear = obj.matrix_world.to_3x3()
+        normal_matrix = linear.inverted_safe().transposed()
+        area_factor = abs(linear.determinant())
+        entries = {}
+        for face in bm.faces:
+            if face.hide:
+                continue
+            normal = normal_matrix @ face.normal
+            center = obj.matrix_world @ face.calc_center_median()
+            entries[face] = normal.normalized(), center, face.calc_area() * area_factor * normal.length
+            if face.select:
+                anchors.append(center)
+        meshes.append((obj, bm, entries))
+
+    if len(anchors) < 2:
+        raise ValueError("请选中至少两个分开的参考面")
+    if all((point - anchors[0]).length_squared == 0 for point in anchors[1:]):
+        raise ValueError("参考面的中心重合，请换选另一个位置的面")
+
+    reference = sum(anchors, Vector((0, 0, 0))) / len(anchors)
+    sign = 1 if side == "INNER" else -1
+    matches = []
+    for obj, bm, entries in meshes:
+        candidates = main_surface_faces(entries) if main_only else entries
+        selected = {face for face in candidates
+                    if entries[face][0].dot((reference - entries[face][1]).normalized()) * sign >= threshold}
+        matches.append((obj, bm, selected))
+    return apply_face_matches(context, matches, extend)
 
 
 def create_poly_curve(context, name, paths, radius=0, cyclic=None):
